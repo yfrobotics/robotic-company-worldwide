@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>World Robotics Company Atlas</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,500;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+
+    <style>
+        * { font-family: 'DM Sans', sans-serif; }
+        
+        #map {
+            height: 100%;
+            width: 100%;
+            z-index: 10;
+            background-color: #0c1021;
+        }
+
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.3); }
+
+        .leaflet-popup-content-wrapper {
+            border-radius: 12px;
+            background: #1a1f36;
+            color: #e2e8f0;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        .leaflet-popup-content { margin: 16px 18px; }
+        .leaflet-popup-tip { background: #1a1f36; }
+        
+        .leaflet-control-zoom a {
+            background: #1a1f36 !important;
+            color: #94a3b8 !important;
+            border-color: rgba(255,255,255,0.08) !important;
+        }
+        .leaflet-control-zoom a:hover {
+            background: #242a45 !important;
+            color: #e2e8f0 !important;
+        }
+
+        .region-chip {
+            transition: all 0.2s ease;
+            cursor: pointer;
+            user-select: none;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        .region-chip:hover { transform: translateY(-1px); }
+        .region-chip.active {
+            border-color: rgba(255,255,255,0.25);
+            box-shadow: 0 0 12px rgba(255,255,255,0.05);
+        }
+
+        .city-card {
+            transition: all 0.2s ease;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .city-card:hover {
+            border-color: rgba(255,255,255,0.15);
+            background: rgba(255,255,255,0.04);
+            transform: translateX(2px);
+        }
+
+        .stat-glow {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .leaflet-container {
+            background: #0c1021 !important;
+        }
+        
+        .pulse-dot {
+            animation: pulse 2s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; }
+        }
+    </style>
+</head>
+<body class="h-screen w-screen overflow-hidden bg-[#0c1021] flex flex-col text-gray-200">
+
+    <!-- Header -->
+    <header class="bg-[#0f1328] border-b border-white/5 z-20 relative">
+        <div class="px-5 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center text-white text-sm font-bold shadow-lg shadow-cyan-500/20">R</div>
+                <div>
+                    <h1 class="text-base font-bold text-white tracking-tight">World Robotics Company Atlas</h1>
+                    <p class="text-[11px] text-gray-500 -mt-0.5">Global landscape as of 2025 Q1</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <div class="hidden sm:flex items-center gap-2 text-xs text-gray-500">
+                    <span id="city-count" class="stat-glow text-cyan-400 font-semibold">0</span><span>cities</span>
+                    <span class="text-gray-700">·</span>
+                    <span id="total-count" class="stat-glow text-cyan-400 font-semibold">0</span><span>companies</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 flex overflow-hidden">
+        
+        <!-- Sidebar -->
+        <aside class="w-80 lg:w-[340px] bg-[#0f1328] flex flex-col z-20 overflow-hidden border-r border-white/5">
+            
+            <!-- Region filters -->
+            <div class="p-4 pb-3 border-b border-white/5">
+                <p class="text-[11px] text-gray-500 uppercase tracking-widest mb-2.5 font-medium">Filter by Region</p>
+                <div class="flex flex-wrap gap-1.5" id="region-filters">
+                    <!-- JS generated -->
+                </div>
+            </div>
+
+            <!-- Heat legend -->
+            <div class="px-4 py-2.5 border-b border-white/5 flex gap-3 text-[10px] text-gray-500">
+                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-500"></span>10+</span>
+                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-500"></span>5–9</span>
+                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-cyan-500"></span>3–4</span>
+                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-slate-400"></span>1–2</span>
+            </div>
+            
+            <!-- City list -->
+            <div class="flex-1 overflow-y-auto p-2.5" id="city-list"></div>
+        </aside>
+
+        <!-- Map -->
+        <section class="flex-1 relative">
+            <div id="map"></div>
+        </section>
+    </main>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    
+    <script>
+        let cityData = [];
+        let activeRegion = 'All';
+        let markers = {};
+        let markerObjects = [];
+
+        // Map init
+        const map = L.map('map', {
+            zoomControl: false,
+            minZoom: 2,
+            maxZoom: 14,
+            worldCopyJump: true
+        }).setView([25, 20], 3);
+
+        L.control.zoom({ position: 'bottomright' }).addTo(map);
+
+        // Dark tile layer
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+            attribution: '&copy; <a href="https://carto.com/">CARTO</a> &copy; <a href="https://www.openstreetmap.org/copyright">OSM</a>',
+            subdomains: 'abcd',
+            maxZoom: 19
+        }).addTo(map);
+
+        const markerGroup = L.layerGroup().addTo(map);
+        const cityListContainer = document.getElementById('city-list');
+        const regionContainer = document.getElementById('region-filters');
+
+        // Region color palette
+        const regionColors = {
+            'Asia-Pacific': { dot: '#06b6d4', bg: 'rgba(6,182,212,0.12)', text: '#22d3ee', border: 'rgba(6,182,212,0.3)' },
+            'North America': { dot: '#8b5cf6', bg: 'rgba(139,92,246,0.12)', text: '#a78bfa', border: 'rgba(139,92,246,0.3)' },
+            'Europe': { dot: '#f59e0b', bg: 'rgba(245,158,11,0.12)', text: '#fbbf24', border: 'rgba(245,158,11,0.3)' },
+            'Middle East': { dot: '#ef4444', bg: 'rgba(239,68,68,0.12)', text: '#f87171', border: 'rgba(239,68,68,0.3)' },
+            'Latin America': { dot: '#22c55e', bg: 'rgba(34,197,94,0.12)', text: '#4ade80', border: 'rgba(34,197,94,0.3)' }
+        };
+
+        // Heat colors by company count
+        function getHeatColor(count) {
+            if (count >= 10) return { fill: '#f43f5e', glow: 'rgba(244,63,94,0.4)', label: 'rose' };
+            if (count >= 5)  return { fill: '#f59e0b', glow: 'rgba(245,158,11,0.35)', label: 'amber' };
+            if (count >= 3)  return { fill: '#06b6d4', glow: 'rgba(6,182,212,0.3)', label: 'cyan' };
+            return { fill: '#94a3b8', glow: 'rgba(148,163,184,0.2)', label: 'slate' };
+        }
+
+        function buildPopupContent(item) {
+            const rc = regionColors[item.region] || regionColors['Asia-Pacific'];
+            const companiesHtml = item.companies.map(c => {
+                const searchName = c.replace(/\s*\(.*?\)\s*/g, '');
+                const url = `https://www.google.com/search?q=${encodeURIComponent(searchName + ' robotics company')}`;
+                return `
+                <a href="${url}" target="_blank" rel="noopener noreferrer"
+                   style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);text-decoration:none;color:#cbd5e1;transition:all 0.15s;"
+                   onmouseover="this.style.background='rgba(255,255,255,0.08)';this.style.borderColor='rgba(255,255,255,0.15)';this.style.color='#f1f5f9'"
+                   onmouseout="this.style.background='rgba(255,255,255,0.03)';this.style.borderColor='rgba(255,255,255,0.06)';this.style.color='#cbd5e1'">
+                    <span style="width:24px;height:24px;border-radius:6px;background:${rc.bg};border:1px solid ${rc.border};display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:${rc.text};flex-shrink:0;">${c.charAt(0)}</span>
+                    <span style="font-size:12.5px;line-height:1.3;flex:1;">${c}</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity:0.3;flex-shrink:0;"><path d="M7 17L17 7M17 7H7M17 7V17"/></svg>
+                </a>`;
+            }).join('');
+
+            return `
+                <div style="min-width:260px;max-width:320px;">
+                    <div style="display:flex;align-items:center;gap:6px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.06);">
+                        <span style="width:8px;height:8px;border-radius:50%;background:${rc.dot};"></span>
+                        <span style="font-size:15px;font-weight:700;color:#f1f5f9;">${item.city}</span>
+                        <span style="margin-left:auto;font-size:11px;color:${rc.text};background:${rc.bg};padding:2px 8px;border-radius:99px;border:1px solid ${rc.border};">${item.companies.length}</span>
+                    </div>
+                    <div style="font-size:11px;color:#64748b;margin-bottom:8px;">${item.country} · ${item.region}</div>
+                    <div style="display:flex;flex-direction:column;gap:4px;max-height:280px;overflow-y:auto;padding-right:4px;">
+                        ${companiesHtml}
+                    </div>
+                </div>`;
+        }
+
+        function render() {
+            markerGroup.clearLayers();
+            markers = {};
+            markerObjects = [];
+            cityListContainer.innerHTML = '';
+            
+            const filtered = activeRegion === 'All' ? cityData : cityData.filter(c => c.region === activeRegion);
+            
+            // Sort by company count descending
+            const sorted = [...filtered].sort((a, b) => b.companies.length - a.companies.length);
+            
+            let totalCompanies = 0;
+
+            sorted.forEach((item, idx) => {
+                totalCompanies += item.companies.length;
+                const heat = getHeatColor(item.companies.length);
+                const rc = regionColors[item.region] || regionColors['Asia-Pacific'];
+                const radius = Math.max(5, Math.min(22, item.companies.length * 1.8 + 3));
+                const popupContent = buildPopupContent(item);
+
+                // Glow ring
+                const glow = L.circleMarker([item.lat, item.lng], {
+                    radius: radius + 8,
+                    fillColor: heat.fill,
+                    color: 'transparent',
+                    fillOpacity: 0.12,
+                    interactive: false
+                }).addTo(markerGroup);
+
+                // Main dot
+                const dot = L.circleMarker([item.lat, item.lng], {
+                    radius: radius,
+                    fillColor: heat.fill,
+                    color: 'rgba(255,255,255,0.15)',
+                    weight: 1,
+                    fillOpacity: 0.85
+                }).addTo(markerGroup);
+                
+                dot.bindPopup(popupContent, { maxWidth: 360 });
+
+                dot.on('mouseover', function() {
+                    this.setStyle({ fillOpacity: 1, weight: 2, color: 'rgba(255,255,255,0.4)' });
+                    glow.setStyle({ fillOpacity: 0.25 });
+                });
+                dot.on('mouseout', function() {
+                    this.setStyle({ fillOpacity: 0.85, weight: 1, color: 'rgba(255,255,255,0.15)' });
+                    glow.setStyle({ fillOpacity: 0.12 });
+                });
+
+                markers[item.id] = function() {
+                    dot.openPopup();
+                };
+                markerObjects.push({ dot, glow });
+
+                // Sidebar card
+                const card = document.createElement('div');
+                card.className = 'city-card mb-1.5 rounded-lg cursor-pointer p-2.5';
+                card.onclick = () => focusCity(item.id, item.lat, item.lng);
+
+                const logos = item.companies.slice(0, 4).map(c => {
+                    const initial = c.charAt(0);
+                    return `<span class="w-5 h-5 rounded-md inline-flex items-center justify-center -ml-1 text-[9px] font-semibold shadow-sm"
+                             style="background:${rc.bg};color:${rc.text};border:1px solid ${rc.border};">${initial}</span>`;
+                }).join('');
+                const extra = item.companies.length > 4 ? `<span class="text-[9px] text-gray-500 ml-1">+${item.companies.length - 4}</span>` : '';
+
+                card.innerHTML = `
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold flex-shrink-0"
+                             style="background:${heat.glow};color:${heat.fill};">
+                            ${idx + 1}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[13px] font-semibold text-gray-100 truncate">${item.city}</span>
+                                <span class="text-[10px] px-1.5 py-0.5 rounded-full font-medium flex-shrink-0"
+                                      style="background:${rc.bg};color:${rc.text};border:1px solid ${rc.border};">${item.companies.length}</span>
+                            </div>
+                            <div class="text-[10px] text-gray-500 mt-0.5">${item.country}</div>
+                        </div>
+                        <svg class="w-3.5 h-3.5 text-gray-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                    </div>
+                    <div class="flex items-center mt-2 pl-[38px]">
+                        ${logos}${extra}
+                    </div>
+                `;
+                cityListContainer.appendChild(card);
+            });
+
+            document.getElementById('total-count').innerText = totalCompanies;
+            document.getElementById('city-count').innerText = sorted.length;
+        }
+
+        function buildRegionFilters() {
+            const regions = ['All', ...new Set(cityData.map(c => c.region))];
+            regionContainer.innerHTML = '';
+
+            regions.forEach(r => {
+                const chip = document.createElement('span');
+                const rc = regionColors[r] || null;
+                const isAll = r === 'All';
+                const count = isAll ? cityData.length : cityData.filter(c => c.region === r).length;
+                
+                chip.className = `region-chip inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium ${activeRegion === r ? 'active' : ''}`;
+                
+                if (activeRegion === r) {
+                    chip.style.background = isAll ? 'rgba(255,255,255,0.1)' : rc.bg;
+                    chip.style.color = isAll ? '#e2e8f0' : rc.text;
+                    chip.style.borderColor = isAll ? 'rgba(255,255,255,0.2)' : rc.border;
+                } else {
+                    chip.style.background = 'rgba(255,255,255,0.03)';
+                    chip.style.color = '#64748b';
+                }
+
+                chip.innerHTML = `${!isAll ? `<span class="w-1.5 h-1.5 rounded-full" style="background:${rc?.dot || '#94a3b8'}"></span>` : ''}${r} <span style="opacity:0.5">${count}</span>`;
+                chip.onclick = () => {
+                    activeRegion = r;
+                    buildRegionFilters();
+                    render();
+                    if (!isAll) {
+                        const regionCities = cityData.filter(c => c.region === r);
+                        if (regionCities.length) {
+                            const bounds = L.latLngBounds(regionCities.map(c => [c.lat, c.lng]));
+                            map.flyToBounds(bounds.pad(0.4), { animate: true, duration: 1.2 });
+                        }
+                    } else {
+                        map.flyTo([25, 20], 3, { animate: true, duration: 1.2 });
+                    }
+                };
+                regionContainer.appendChild(chip);
+            });
+        }
+
+        window.focusCity = function(cityId, lat, lng) {
+            map.flyTo([lat, lng], 8, { animate: true, duration: 1.2 });
+            setTimeout(() => {
+                if (typeof markers[cityId] === 'function') markers[cityId]();
+            }, 900);
+        };
+
+        // Load data — embedded inline for standalone use; swap with fetch('companies.json') for external file
+        cityData = [{"id":"shenzhen","city":"深圳 Shenzhen","country":"China","region":"Asia-Pacific","lat":22.5431,"lng":114.0579,"companies":["UBTECH Robotics (优必选)","ZQ Robotics (众擎)","Pengxing Intelligence (鹏行智能)","AELOS Robotics (乐聚)","LimX Dynamics (逐际动力)","Elephant Robotics (大象机器人)","Pudu Robotics (普渡科技)","Astribot (星尘智能)","Tencent Robotics X","Dobot (越疆科技)","HAI Robotics (海柔创新)","DJI Robotics (大疆)","YouiBot (优艾智合)"]},{"id":"beijing","city":"北京 Beijing","country":"China","region":"Asia-Pacific","lat":40.0,"lng":116.4074,"companies":["Xiaomi Robotics (小米)","AgileX Robotics (松灵)","Star Epoch (星动纪元)","Galbot (银河通用)","CloudMinds (达闼)","Beijing Humanoid Innovation Center","Booster Robotics (加速进化)","ROKAE (珞石)","Segway-Ninebot (九号)"]},{"id":"shanghai","city":"上海 Shanghai","country":"China","region":"Asia-Pacific","lat":31.2304,"lng":121.4737,"companies":["AgiBot (智元机器人)","Fourier Intelligence (傅利叶)","Kepler Robot (开普勒)","Shanghai AI Lab","Flexiv (非夕科技)","JAKA Robotics (节卡)","Gaussian Robotics (高仙)","MicroPort Robotics (微创)","ULS Robotics (傲鲨)"]},{"id":"hangzhou","city":"杭州 Hangzhou","country":"China","region":"Asia-Pacific","lat":30.2741,"lng":119.8551,"companies":["Unitree Robotics (宇树科技)","DeepRobotics (云深处)","Ant LingBo (蚂蚁灵波)","Hikrobot (海康)","Guozi Robotics (国自)"]},{"id":"suzhou","city":"苏州 Suzhou","country":"China","region":"Asia-Pacific","lat":31.2989,"lng":120.5853,"companies":["Dreame Technology (追觅)","Leaderdrive (绿的谐波)","Inovance (汇川技术)"]},{"id":"nanjing","city":"南京 Nanjing","country":"China","region":"Asia-Pacific","lat":32.0603,"lng":118.7969,"companies":["Estun Automation (埃斯顿)","E.JOY (亿嘉和)"]},{"id":"shenyang","city":"沈阳 Shenyang","country":"China","region":"Asia-Pacific","lat":41.8057,"lng":123.4315,"companies":["SIASUN Robot (新松机器人)"]},{"id":"harbin","city":"哈尔滨 Harbin","country":"China","region":"Asia-Pacific","lat":45.8038,"lng":126.535,"companies":["HRG (哈工大机器人集团)"]},{"id":"hefei","city":"合肥 Hefei","country":"China","region":"Asia-Pacific","lat":31.8206,"lng":117.2272,"companies":["iFLYTEK (科大讯飞)"]},{"id":"chengdu","city":"成都 Chengdu","country":"China","region":"Asia-Pacific","lat":30.5728,"lng":104.0668,"companies":["Canopu (卡诺普)","Buffalo Robotics (布法罗)"]},{"id":"guangzhou","city":"广州 Guangzhou","country":"China","region":"Asia-Pacific","lat":23.3291,"lng":113.2644,"companies":["XPeng Robotics (小鹏)","Risongtec (瑞松)"]},{"id":"sf_bay","city":"San Francisco Bay Area","country":"United States","region":"North America","lat":37.55,"lng":-122.05,"companies":["Tesla Optimus","Figure AI","Nuro","Waymo","Physical Intelligence (π)","Skild AI","Covariant","Dexterity Inc.","Zipline","Intrinsic (Alphabet)","1X Technologies (US)","Viam Robotics","Anduril Industries"]},{"id":"boston","city":"Boston","country":"United States","region":"North America","lat":42.3601,"lng":-71.0589,"companies":["Boston Dynamics","iRobot","Locus Robotics","Realtime Robotics","Vecna Robotics","Ava Robotics","Berkshire Grey"]},{"id":"pittsburgh","city":"Pittsburgh","country":"United States","region":"North America","lat":40.4406,"lng":-79.9959,"companies":["Aurora Innovation","Carnegie Robotics","Seegrid","RE2 Robotics","Locomation"]},{"id":"austin","city":"Austin","country":"United States","region":"North America","lat":30.2672,"lng":-97.7431,"companies":["Apptronik","Diligent Robotics","RoboTire"]},{"id":"seattle","city":"Seattle","country":"United States","region":"North America","lat":47.6062,"lng":-122.3321,"companies":["Amazon Robotics (Lab126)","NVIDIA Robotics (Redmond)","Agility Robotics (OR)"]},{"id":"los_angeles","city":"Los Angeles","country":"United States","region":"North America","lat":34.0522,"lng":-118.2437,"companies":["Miso Robotics","Applied Intuition","Embodied Inc."]},{"id":"tokyo","city":"Tokyo","country":"Japan","region":"Asia-Pacific","lat":35.6762,"lng":139.6503,"companies":["Honda Robotics","Toyota Research Institute","SoftBank Robotics","Sony Robotics","Preferred Networks","Telexistence","GITAI","Mujin","Cyberdyne"]},{"id":"nagoya","city":"Nagoya","country":"Japan","region":"Asia-Pacific","lat":35.1815,"lng":136.9066,"companies":["DENSO Robotics","Mitsubishi Electric FA"]},{"id":"osaka","city":"Osaka","country":"Japan","region":"Asia-Pacific","lat":34.6937,"lng":135.5023,"companies":["Panasonic Robotics","Kawada Robotics"]},{"id":"yamanashi","city":"Yamanashi","country":"Japan","region":"Asia-Pacific","lat":35.6639,"lng":138.5684,"companies":["FANUC Corporation"]},{"id":"kitakyushu","city":"Kitakyushu","country":"Japan","region":"Asia-Pacific","lat":33.8834,"lng":130.8752,"companies":["Yaskawa Electric (MOTOMAN)"]},{"id":"seoul","city":"Seoul","country":"South Korea","region":"Asia-Pacific","lat":37.5665,"lng":126.978,"companies":["Samsung Robotics","Hyundai Robotics","Rainbow Robotics","Doosan Robotics","Naver Labs","Bear Robotics"]},{"id":"munich","city":"Munich","country":"Germany","region":"Europe","lat":48.1351,"lng":11.582,"companies":["Franka Robotics","Agile Robots","KUKA (Augsburg)","Magazino"]},{"id":"stuttgart","city":"Stuttgart","country":"Germany","region":"Europe","lat":48.7758,"lng":9.1829,"companies":["Bosch Robotics","Festo","Schunk","Pilz"]},{"id":"odense","city":"Odense","country":"Denmark","region":"Europe","lat":55.4038,"lng":10.4024,"companies":["Universal Robots","Mobile Industrial Robots (MiR)","Teradyne Robotics"]},{"id":"zurich","city":"Zürich","country":"Switzerland","region":"Europe","lat":47.3769,"lng":8.5417,"companies":["ANYbotics","Sevensense (ABB)","ETH Robotic Systems Lab"]},{"id":"lausanne","city":"Lausanne","country":"Switzerland","region":"Europe","lat":46.5197,"lng":6.6323,"companies":["EPFL Robotics","Flyability"]},{"id":"oslo","city":"Oslo","country":"Norway","region":"Europe","lat":59.9139,"lng":10.7522,"companies":["1X Technologies (NEO)","Halodi Robotics"]},{"id":"stockholm","city":"Stockholm","country":"Sweden","region":"Europe","lat":59.3293,"lng":18.0686,"companies":["ABB Robotics (Västerås)","Husqvarna Automower"]},{"id":"oxford","city":"Oxford","country":"United Kingdom","region":"Europe","lat":51.752,"lng":-1.2577,"companies":["Oxbotica","Oxford Robotics Institute"]},{"id":"london","city":"London","country":"United Kingdom","region":"Europe","lat":51.5074,"lng":-0.1278,"companies":["Wayve","Automata Technologies","BotsAndUs"]},{"id":"penryn","city":"Cornwall","country":"United Kingdom","region":"Europe","lat":50.168,"lng":-5.103,"companies":["Engineered Arts (Ameca)"]},{"id":"paris","city":"Paris","country":"France","region":"Europe","lat":48.8566,"lng":2.3522,"companies":["Aldebaran (ex-SoftBank)","Wandercraft","Exotec","Stanley Robotics"]},{"id":"milan","city":"Milan / Genoa","country":"Italy","region":"Europe","lat":45.4642,"lng":9.19,"companies":["Comau (Stellantis)","IIT Genova (iCub)","Oversonic Robotics"]},{"id":"barcelona","city":"Barcelona","country":"Spain","region":"Europe","lat":41.3874,"lng":2.1686,"companies":["PAL Robotics","Eurecat Robotics"]},{"id":"eindhoven","city":"Eindhoven","country":"Netherlands","region":"Europe","lat":51.4416,"lng":5.4697,"companies":["Vanderlande","Smart Robotics","Lely (Maassluis)"]},{"id":"toronto","city":"Toronto","country":"Canada","region":"North America","lat":43.6532,"lng":-79.3832,"companies":["Clearpath Robotics (Rockwell)","Avidbots","Kindred AI"]},{"id":"vancouver","city":"Vancouver","country":"Canada","region":"North America","lat":49.2827,"lng":-123.1207,"companies":["Sanctuary AI","Corvus Robotics"]},{"id":"montreal","city":"Montréal","country":"Canada","region":"North America","lat":45.5017,"lng":-73.5673,"companies":["Kinova Robotics","Mila Robotics Lab"]},{"id":"tel_aviv","city":"Tel Aviv","country":"Israel","region":"Middle East","lat":32.0853,"lng":34.7818,"companies":["Mobileye (Intel)","Roboteam","Caja Robotics"]},{"id":"bengaluru","city":"Bengaluru","country":"India","region":"Asia-Pacific","lat":12.9716,"lng":77.5946,"companies":["Addverb Technologies","Miko Robotics"]},{"id":"singapore","city":"Singapore","country":"Singapore","region":"Asia-Pacific","lat":1.3521,"lng":103.8198,"companies":["GreyOrange","Botsync","Movel AI"]},{"id":"sydney","city":"Sydney","country":"Australia","region":"Asia-Pacific","lat":-33.8688,"lng":151.2093,"companies":["Advanced Navigation","Marathon Robotics"]},{"id":"taipei","city":"Taipei","country":"Taiwan","region":"Asia-Pacific","lat":25.033,"lng":121.5654,"companies":["Techman Robot (達明)","ASUS Robotics (Zenbo)"]},{"id":"abu_dhabi","city":"Abu Dhabi","country":"UAE","region":"Middle East","lat":24.4539,"lng":54.3773,"companies":["Technology Innovation Institute (TII)"]},{"id":"sao_paulo","city":"São Paulo","country":"Brazil","region":"Latin America","lat":-23.5505,"lng":-46.6333,"companies":["Synkar Autonomous","Pluginbot"]}];
+        buildRegionFilters();
+        render();
+    </script>
+</body>
+</html>

@@ -1,0 +1,482 @@
+[
+    {
+        "id": "shenzhen",
+        "city": "深圳 Shenzhen",
+        "country": "China",
+        "region": "Asia-Pacific",
+        "lat": 22.5431,
+        "lng": 114.0579,
+        "companies": [
+            "UBTECH Robotics (优必选)", "ZQ Robotics (众擎)", "Pengxing Intelligence (鹏行智能)",
+            "AELOS Robotics (乐聚)", "LimX Dynamics (逐际动力)", "Elephant Robotics (大象机器人)",
+            "Pudu Robotics (普渡科技)", "Astribot (星尘智能)", "Tencent Robotics X",
+            "Dobot (越疆科技)", "HAI Robotics (海柔创新)", "DJI Robotics (大疆)",
+            "YouiBot (优艾智合)"
+        ]
+    },
+    {
+        "id": "beijing",
+        "city": "北京 Beijing",
+        "country": "China",
+        "region": "Asia-Pacific",
+        "lat": 40.0,
+        "lng": 116.4074,
+        "companies": [
+            "Xiaomi Robotics (小米)", "AgileX Robotics (松灵)", "Star Epoch (星动纪元)",
+            "Galbot (银河通用)", "CloudMinds (达闼)", "Beijing Humanoid Innovation Center",
+            "Booster Robotics (加速进化)", "ROKAE (珞石)", "Segway-Ninebot (九号)"
+        ]
+    },
+    {
+        "id": "shanghai",
+        "city": "上海 Shanghai",
+        "country": "China",
+        "region": "Asia-Pacific",
+        "lat": 31.2304,
+        "lng": 121.4737,
+        "companies": [
+            "AgiBot (智元机器人)", "Fourier Intelligence (傅利叶)", "Kepler Robot (开普勒)",
+            "Shanghai AI Lab", "Flexiv (非夕科技)", "JAKA Robotics (节卡)",
+            "Gaussian Robotics (高仙)", "MicroPort Robotics (微创)", "ULS Robotics (傲鲨)"
+        ]
+    },
+    {
+        "id": "hangzhou",
+        "city": "杭州 Hangzhou",
+        "country": "China",
+        "region": "Asia-Pacific",
+        "lat": 30.2741,
+        "lng": 119.8551,
+        "companies": [
+            "Unitree Robotics (宇树科技)", "DeepRobotics (云深处)", "Ant LingBo (蚂蚁灵波)",
+            "Hikrobot (海康)", "Guozi Robotics (国自)"
+        ]
+    },
+    {
+        "id": "suzhou",
+        "city": "苏州 Suzhou",
+        "country": "China",
+        "region": "Asia-Pacific",
+        "lat": 31.2989,
+        "lng": 120.5853,
+        "companies": ["Dreame Technology (追觅)", "Leaderdrive (绿的谐波)", "Inovance (汇川技术)"]
+    },
+    {
+        "id": "nanjing",
+        "city": "南京 Nanjing",
+        "country": "China",
+        "region": "Asia-Pacific",
+        "lat": 32.0603,
+        "lng": 118.7969,
+        "companies": ["Estun Automation (埃斯顿)", "E.JOY (亿嘉和)"]
+    },
+    {
+        "id": "shenyang",
+        "city": "沈阳 Shenyang",
+        "country": "China",
+        "region": "Asia-Pacific",
+        "lat": 41.8057,
+        "lng": 123.4315,
+        "companies": ["SIASUN Robot (新松机器人)"]
+    },
+    {
+        "id": "harbin",
+        "city": "哈尔滨 Harbin",
+        "country": "China",
+        "region": "Asia-Pacific",
+        "lat": 45.8038,
+        "lng": 126.535,
+        "companies": ["HRG (哈工大机器人集团)"]
+    },
+    {
+        "id": "hefei",
+        "city": "合肥 Hefei",
+        "country": "China",
+        "region": "Asia-Pacific",
+        "lat": 31.8206,
+        "lng": 117.2272,
+        "companies": ["iFLYTEK (科大讯飞)"]
+    },
+    {
+        "id": "chengdu",
+        "city": "成都 Chengdu",
+        "country": "China",
+        "region": "Asia-Pacific",
+        "lat": 30.5728,
+        "lng": 104.0668,
+        "companies": ["Canopu (卡诺普)", "Buffalo Robotics (布法罗)"]
+    },
+    {
+        "id": "guangzhou",
+        "city": "广州 Guangzhou",
+        "country": "China",
+        "region": "Asia-Pacific",
+        "lat": 23.3291,
+        "lng": 113.2644,
+        "companies": ["XPeng Robotics (小鹏)", "Risongtec (瑞松)"]
+    },
+
+    {
+        "id": "sf_bay",
+        "city": "San Francisco Bay Area",
+        "country": "United States",
+        "region": "North America",
+        "lat": 37.55,
+        "lng": -122.05,
+        "companies": [
+            "Tesla Optimus", "Figure AI", "Nuro", "Waymo",
+            "Physical Intelligence (π)", "Skild AI", "Covariant",
+            "Dexterity Inc.", "Zipline", "Intrinsic (Alphabet)",
+            "1X Technologies (US)", "Viam Robotics", "Anduril Industries"
+        ]
+    },
+    {
+        "id": "boston",
+        "city": "Boston",
+        "country": "United States",
+        "region": "North America",
+        "lat": 42.3601,
+        "lng": -71.0589,
+        "companies": [
+            "Boston Dynamics", "iRobot", "Locus Robotics",
+            "Realtime Robotics", "Vecna Robotics", "Ava Robotics",
+            "Berkshire Grey"
+        ]
+    },
+    {
+        "id": "pittsburgh",
+        "city": "Pittsburgh",
+        "country": "United States",
+        "region": "North America",
+        "lat": 40.4406,
+        "lng": -79.9959,
+        "companies": [
+            "Aurora Innovation", "Carnegie Robotics", "Seegrid",
+            "RE2 Robotics", "Locomation"
+        ]
+    },
+    {
+        "id": "austin",
+        "city": "Austin",
+        "country": "United States",
+        "region": "North America",
+        "lat": 30.2672,
+        "lng": -97.7431,
+        "companies": ["Apptronik", "Diligent Robotics", "RoboTire"]
+    },
+    {
+        "id": "seattle",
+        "city": "Seattle",
+        "country": "United States",
+        "region": "North America",
+        "lat": 47.6062,
+        "lng": -122.3321,
+        "companies": ["Amazon Robotics (Lab126)", "NVIDIA Robotics (Redmond)", "Agility Robotics (OR)"]
+    },
+    {
+        "id": "los_angeles",
+        "city": "Los Angeles",
+        "country": "United States",
+        "region": "North America",
+        "lat": 34.0522,
+        "lng": -118.2437,
+        "companies": ["Miso Robotics", "Applied Intuition", "Embodied Inc."]
+    },
+
+    {
+        "id": "tokyo",
+        "city": "Tokyo",
+        "country": "Japan",
+        "region": "Asia-Pacific",
+        "lat": 35.6762,
+        "lng": 139.6503,
+        "companies": [
+            "Honda Robotics", "Toyota Research Institute", "SoftBank Robotics",
+            "Sony Robotics", "Preferred Networks", "Telexistence",
+            "GITAI", "Mujin", "Cyberdyne"
+        ]
+    },
+    {
+        "id": "nagoya",
+        "city": "Nagoya",
+        "country": "Japan",
+        "region": "Asia-Pacific",
+        "lat": 35.1815,
+        "lng": 136.9066,
+        "companies": ["DENSO Robotics", "Mitsubishi Electric FA"]
+    },
+    {
+        "id": "osaka",
+        "city": "Osaka",
+        "country": "Japan",
+        "region": "Asia-Pacific",
+        "lat": 34.6937,
+        "lng": 135.5023,
+        "companies": ["Panasonic Robotics", "Kawada Robotics"]
+    },
+    {
+        "id": "yamanashi",
+        "city": "Yamanashi",
+        "country": "Japan",
+        "region": "Asia-Pacific",
+        "lat": 35.6639,
+        "lng": 138.5684,
+        "companies": ["FANUC Corporation"]
+    },
+    {
+        "id": "kitakyushu",
+        "city": "Kitakyushu",
+        "country": "Japan",
+        "region": "Asia-Pacific",
+        "lat": 33.8834,
+        "lng": 130.8752,
+        "companies": ["Yaskawa Electric (MOTOMAN)"]
+    },
+
+    {
+        "id": "seoul",
+        "city": "Seoul",
+        "country": "South Korea",
+        "region": "Asia-Pacific",
+        "lat": 37.5665,
+        "lng": 126.978,
+        "companies": [
+            "Samsung Robotics", "Hyundai Robotics", "Rainbow Robotics",
+            "Doosan Robotics", "Naver Labs", "Bear Robotics"
+        ]
+    },
+
+    {
+        "id": "munich",
+        "city": "Munich",
+        "country": "Germany",
+        "region": "Europe",
+        "lat": 48.1351,
+        "lng": 11.582,
+        "companies": ["Franka Robotics", "Agile Robots", "KUKA (Augsburg)", "Magazino"]
+    },
+    {
+        "id": "stuttgart",
+        "city": "Stuttgart",
+        "country": "Germany",
+        "region": "Europe",
+        "lat": 48.7758,
+        "lng": 9.1829,
+        "companies": ["Bosch Robotics", "Festo", "Schunk", "Pilz"]
+    },
+
+    {
+        "id": "odense",
+        "city": "Odense",
+        "country": "Denmark",
+        "region": "Europe",
+        "lat": 55.4038,
+        "lng": 10.4024,
+        "companies": ["Universal Robots", "Mobile Industrial Robots (MiR)", "Teradyne Robotics"]
+    },
+
+    {
+        "id": "zurich",
+        "city": "Zürich",
+        "country": "Switzerland",
+        "region": "Europe",
+        "lat": 47.3769,
+        "lng": 8.5417,
+        "companies": ["ANYbotics", "Sevensense (ABB)", "ETH Robotic Systems Lab"]
+    },
+    {
+        "id": "lausanne",
+        "city": "Lausanne",
+        "country": "Switzerland",
+        "region": "Europe",
+        "lat": 46.5197,
+        "lng": 6.6323,
+        "companies": ["EPFL Robotics", "Flyability"]
+    },
+
+    {
+        "id": "oslo",
+        "city": "Oslo",
+        "country": "Norway",
+        "region": "Europe",
+        "lat": 59.9139,
+        "lng": 10.7522,
+        "companies": ["1X Technologies (NEO)", "Halodi Robotics"]
+    },
+
+    {
+        "id": "stockholm",
+        "city": "Stockholm",
+        "country": "Sweden",
+        "region": "Europe",
+        "lat": 59.3293,
+        "lng": 18.0686,
+        "companies": ["ABB Robotics (Västerås)", "Husqvarna Automower"]
+    },
+
+    {
+        "id": "oxford",
+        "city": "Oxford",
+        "country": "United Kingdom",
+        "region": "Europe",
+        "lat": 51.752,
+        "lng": -1.2577,
+        "companies": ["Oxbotica", "Oxford Robotics Institute"]
+    },
+    {
+        "id": "london",
+        "city": "London",
+        "country": "United Kingdom",
+        "region": "Europe",
+        "lat": 51.5074,
+        "lng": -0.1278,
+        "companies": ["Wayve", "Automata Technologies", "BotsAndUs"]
+    },
+    {
+        "id": "penryn",
+        "city": "Cornwall",
+        "country": "United Kingdom",
+        "region": "Europe",
+        "lat": 50.168,
+        "lng": -5.103,
+        "companies": ["Engineered Arts (Ameca)"]
+    },
+
+    {
+        "id": "paris",
+        "city": "Paris",
+        "country": "France",
+        "region": "Europe",
+        "lat": 48.8566,
+        "lng": 2.3522,
+        "companies": ["Aldebaran (ex-SoftBank)", "Wandercraft", "Exotec", "Stanley Robotics"]
+    },
+
+    {
+        "id": "milan",
+        "city": "Milan / Genoa",
+        "country": "Italy",
+        "region": "Europe",
+        "lat": 45.4642,
+        "lng": 9.19,
+        "companies": ["Comau (Stellantis)", "IIT Genova (iCub)", "Oversonic Robotics"]
+    },
+
+    {
+        "id": "barcelona",
+        "city": "Barcelona",
+        "country": "Spain",
+        "region": "Europe",
+        "lat": 41.3874,
+        "lng": 2.1686,
+        "companies": ["PAL Robotics", "Eurecat Robotics"]
+    },
+
+    {
+        "id": "eindhoven",
+        "city": "Eindhoven",
+        "country": "Netherlands",
+        "region": "Europe",
+        "lat": 51.4416,
+        "lng": 5.4697,
+        "companies": ["Vanderlande", "Smart Robotics", "Lely (Maassluis)"]
+    },
+
+    {
+        "id": "toronto",
+        "city": "Toronto",
+        "country": "Canada",
+        "region": "North America",
+        "lat": 43.6532,
+        "lng": -79.3832,
+        "companies": ["Clearpath Robotics (Rockwell)", "Avidbots", "Kindred AI"]
+    },
+    {
+        "id": "vancouver",
+        "city": "Vancouver",
+        "country": "Canada",
+        "region": "North America",
+        "lat": 49.2827,
+        "lng": -123.1207,
+        "companies": ["Sanctuary AI", "Corvus Robotics"]
+    },
+    {
+        "id": "montreal",
+        "city": "Montréal",
+        "country": "Canada",
+        "region": "North America",
+        "lat": 45.5017,
+        "lng": -73.5673,
+        "companies": ["Kinova Robotics", "Mila Robotics Lab"]
+    },
+
+    {
+        "id": "tel_aviv",
+        "city": "Tel Aviv",
+        "country": "Israel",
+        "region": "Middle East",
+        "lat": 32.0853,
+        "lng": 34.7818,
+        "companies": ["Mobileye (Intel)", "Roboteam", "Caja Robotics"]
+    },
+
+    {
+        "id": "bengaluru",
+        "city": "Bengaluru",
+        "country": "India",
+        "region": "Asia-Pacific",
+        "lat": 12.9716,
+        "lng": 77.5946,
+        "companies": ["Addverb Technologies", "Miko Robotics"]
+    },
+
+    {
+        "id": "singapore",
+        "city": "Singapore",
+        "country": "Singapore",
+        "region": "Asia-Pacific",
+        "lat": 1.3521,
+        "lng": 103.8198,
+        "companies": ["GreyOrange", "Botsync", "Movel AI"]
+    },
+
+    {
+        "id": "sydney",
+        "city": "Sydney",
+        "country": "Australia",
+        "region": "Asia-Pacific",
+        "lat": -33.8688,
+        "lng": 151.2093,
+        "companies": ["Advanced Navigation", "Marathon Robotics"]
+    },
+
+    {
+        "id": "taipei",
+        "city": "Taipei",
+        "country": "Taiwan",
+        "region": "Asia-Pacific",
+        "lat": 25.033,
+        "lng": 121.5654,
+        "companies": ["Techman Robot (達明)", "ASUS Robotics (Zenbo)"]
+    },
+
+    {
+        "id": "abu_dhabi",
+        "city": "Abu Dhabi",
+        "country": "UAE",
+        "region": "Middle East",
+        "lat": 24.4539,
+        "lng": 54.3773,
+        "companies": ["Technology Innovation Institute (TII)"]
+    },
+
+    {
+        "id": "sao_paulo",
+        "city": "São Paulo",
+        "country": "Brazil",
+        "region": "Latin America",
+        "lat": -23.5505,
+        "lng": -46.6333,
+        "companies": ["Synkar Autonomous", "Pluginbot"]
+    }
+]
