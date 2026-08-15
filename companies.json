@@ -360,6 +360,18 @@
             {
                 "name": "Anduril Industries",
                 "url": "https://www.anduril.com"
+            },
+            {
+                "name": "Nimble Robotics",
+                "url": "https://nimble.ai"
+            },
+            {
+                "name": "Kodiak Robotics",
+                "url": "https://kodiak.ai"
+            },
+            {
+                "name": "Fetch Robotics",
+                "url": "https://www.zebra.com/us/en/products/autonomous-mobile-robots.html"
             }
         ]
     },
@@ -398,6 +410,18 @@
             {
                 "name": "Berkshire Grey",
                 "url": "https://www.berkshiregrey.com"
+            },
+            {
+                "name": "Symbotic",
+                "url": "https://www.symbotic.com"
+            },
+            {
+                "name": "RightHand Robotics",
+                "url": "https://www.righthandrobotics.com"
+            },
+            {
+                "name": "6 River Systems",
+                "url": "https://6river.com"
             }
         ]
     },
@@ -428,6 +452,10 @@
             {
                 "name": "Locomation",
                 "url": "https://locomation.ai"
+            },
+            {
+                "name": "Gecko Robotics",
+                "url": "https://www.geckorobotics.com"
             }
         ]
     },
@@ -712,6 +740,10 @@
             {
                 "name": "Teradyne Robotics",
                 "url": "https://www.teradyne.com"
+            },
+            {
+                "name": "OnRobot",
+                "url": "https://onrobot.com"
             }
         ]
     },
@@ -828,6 +860,10 @@
             {
                 "name": "BotsAndUs",
                 "url": "https://www.botsandus.com"
+            },
+            {
+                "name": "Shadow Robot",
+                "url": "https://www.shadowrobot.com"
             }
         ]
     },
@@ -1010,6 +1046,10 @@
             {
                 "name": "Caja Robotics",
                 "url": "https://cajarobotics.com"
+            },
+            {
+                "name": "Intuition Robotics",
+                "url": "https://www.intuitionrobotics.com"
             }
         ]
     },
@@ -1118,6 +1158,168 @@
             {
                 "name": "Pluginbot",
                 "url": "https://pluginbot.ai"
+            }
+        ]
+    },
+    {
+        "id": "tallinn",
+        "city": "Tallinn",
+        "country": "Estonia",
+        "region": "Europe",
+        "lat": 59.437,
+        "lng": 24.7536,
+        "companies": [
+            {
+                "name": "Starship Technologies",
+                "url": "https://www.starship.xyz"
+            },
+            {
+                "name": "Milrem Robotics",
+                "url": "https://milremrobotics.com"
+            }
+        ]
+    },
+    {
+        "id": "kobe",
+        "city": "Kobe",
+        "country": "Japan",
+        "region": "Asia-Pacific",
+        "lat": 34.6901,
+        "lng": 135.1955,
+        "companies": [
+            {
+                "name": "Kawasaki Robotics",
+                "url": "https://kawasakirobotics.com"
+            }
+        ]
+    },
+    {
+        "id": "kyoto",
+        "city": "Kyoto",
+        "country": "Japan",
+        "region": "Asia-Pacific",
+        "lat": 35.0116,
+        "lng": 135.7681,
+        "companies": [
+            {
+                "name": "Omron Robotics",
+                "url": "https://robotics.omron.com"
+            }
+        ]
+    },
+    {
+        "id": "toyama",
+        "city": "Toyama",
+        "country": "Japan",
+        "region": "Asia-Pacific",
+        "lat": 36.6959,
+        "lng": 137.2137,
+        "companies": [
+            {
+                "name": "Nachi-Fujikoshi",
+                "url": "https://www.nachi-fujikoshi.co.jp"
+            }
+        ]
+    },
+    {
+        "id": "suwa",
+        "city": "Suwa",
+        "country": "Japan",
+        "region": "Asia-Pacific",
+        "lat": 36.0391,
+        "lng": 138.1144,
+        "companies": [
+            {
+                "name": "Epson Robots",
+                "url": "https://www.epsonrobots.com"
+            }
+        ]
+    },
+    {
+        "id": "pfaeffikon",
+        "city": "Pfäffikon",
+        "country": "Switzerland",
+        "region": "Europe",
+        "lat": 47.2018,
+        "lng": 8.7782,
+        "companies": [
+            {
+                "name": "Stäubli Robotics",
+                "url": "https://www.staubli.com"
+            }
+        ]
+    },
+    {
+        "id": "philadelphia",
+        "city": "Philadelphia",
+        "country": "United States",
+        "region": "North America",
+        "lat": 39.9526,
+        "lng": -75.1652,
+        "companies": [
+            {
+                "name": "Ghost Robotics",
+                "url": "https://www.ghostrobotics.com"
+            }
+        ]
+    },
+    {
+        "id": "san_diego",
+        "city": "San Diego",
+        "country": "United States",
+        "region": "North America",
+        "lat": 32.7157,
+        "lng": -117.1611,
+        "companies": [
+            {
+                "name": "Brain Corp",
+                "url": "https://www.braincorp.com"
+            }
+        ]
+    },
+    {
+        "id": "boulder",
+        "city": "Boulder",
+        "country": "United States",
+        "region": "North America",
+        "lat": 40.015,
+        "lng": -105.2705,
+        "companies": [
+            {
+                "name": "AMP Robotics",
+                "url": "https://www.amprobotics.com"
+            },
+            {
+                "name": "Scythe Robotics",
+                "url": "https://www.scytherobotics.com"
+            }
+        ]
+    },
+    {
+        "id": "metzingen",
+        "city": "Metzingen",
+        "country": "Germany",
+        "region": "Europe",
+        "lat": 48.5361,
+        "lng": 9.2836,
+        "companies": [
+            {
+                "name": "Neura Robotics",
+                "url": "https://neura-robotics.com"
+            }
+        ]
+    },
+    {
+        "id": "kitchener",
+        "city": "Kitchener",
+        "country": "Canada",
+        "region": "North America",
+        "lat": 43.4516,
+        "lng": -80.4925,
+        "companies": [
+            {
+                "name": "OTTO Motors",
+                "url": "https://ottomotors.com"
             }
         ]
     }
