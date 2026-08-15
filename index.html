@@ -4,141 +4,353 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>World Robotics Company Atlas</title>
-    
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,500;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
 
     <style>
-        * { font-family: 'DM Sans', sans-serif; }
-        
-        #map {
-            height: 100%;
-            width: 100%;
-            z-index: 10;
-            background-color: #0c1021;
+        :root {
+            --void: #04060b;
+            --panel: #080c14;
+            --panel-2: #0c111c;
+            --line: rgba(148, 172, 205, 0.10);
+            --line-strong: rgba(148, 172, 205, 0.22);
+
+            --signal: #3fe0a8;
+            --signal-dim: rgba(63, 224, 168, 0.14);
+
+            --rose: #f0556a;
+            --amber: #f2a93b;
+            --cyan: #4fb6e0;
+            --slate: #5c6878;
+
+            --text: #cbd6e4;
+            --text-dim: #8a96a8;
+            --text-faint: #525c6c;
+
+            --display: 'Chakra Petch', sans-serif;
+            --sans: 'IBM Plex Sans', sans-serif;
+            --mono: 'IBM Plex Mono', monospace;
         }
 
-        ::-webkit-scrollbar { width: 5px; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { height: 100%; }
+        body {
+            font-family: var(--sans);
+            background: var(--void);
+            color: var(--text);
+            overflow: hidden;
+            font-size: 14px;
+            -webkit-font-smoothing: antialiased;
+        }
+        a { color: inherit; text-decoration: none; }
+
+        ::-webkit-scrollbar { width: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 10px; }
-        ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.3); }
+        ::-webkit-scrollbar-thumb { background: rgba(148,172,205,0.16); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(148,172,205,0.30); }
 
-        .leaflet-popup-content-wrapper {
-            border-radius: 12px;
-            background: #1a1f36;
-            color: #e2e8f0;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.06);
-            border: 1px solid rgba(255,255,255,0.08);
-        }
-        .leaflet-popup-content { margin: 16px 18px; }
-        .leaflet-popup-tip { background: #1a1f36; }
-        
-        .leaflet-control-zoom a {
-            background: #1a1f36 !important;
-            color: #94a3b8 !important;
-            border-color: rgba(255,255,255,0.08) !important;
-        }
-        .leaflet-control-zoom a:hover {
-            background: #242a45 !important;
-            color: #e2e8f0 !important;
-        }
+        :focus-visible { outline: 1px solid var(--signal); outline-offset: 2px; }
 
+        /* ---------- Header / status bar ---------- */
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            padding: 12px 20px;
+            background: var(--panel);
+            border-bottom: 1px solid var(--line);
+        }
+        .logo { display: flex; align-items: center; gap: 14px; }
+        .logo-mark {
+            position: relative;
+            width: 34px; height: 34px;
+            border: 1px solid var(--line-strong);
+            border-radius: 6px;
+            display: grid; place-items: center;
+            color: var(--signal);
+            font-family: var(--mono); font-size: 15px; font-weight: 600;
+        }
+        .logo-mark::before, .logo-mark::after {
+            content: ''; position: absolute; background: var(--signal); opacity: 0.5;
+        }
+        .logo-mark::before { width: 1px; height: 6px; top: -3px; }
+        .logo-mark::after { width: 6px; height: 1px; right: -3px; }
+        .logo-title {
+            font-family: var(--display); font-weight: 600;
+            font-size: 15px; letter-spacing: 0.4px; color: #e8eef6;
+        }
+        .logo-sub {
+            font-family: var(--mono); font-size: 10px; letter-spacing: 1.6px;
+            color: var(--text-faint); text-transform: uppercase; margin-top: 1px;
+        }
+        .status { display: flex; align-items: center; gap: 22px; }
+        .live {
+            display: flex; align-items: center; gap: 6px;
+            font-family: var(--mono); font-size: 10px; letter-spacing: 1.4px;
+            color: var(--signal); text-transform: uppercase;
+        }
+        .live-dot {
+            width: 7px; height: 7px; border-radius: 50%;
+            background: var(--signal);
+            box-shadow: 0 0 8px var(--signal);
+            animation: blink 2s ease-in-out infinite;
+        }
+        .readout {
+            display: flex; align-items: baseline; gap: 6px;
+            font-family: var(--mono); font-size: 10px; letter-spacing: 1.2px;
+            color: var(--text-faint); text-transform: uppercase;
+        }
+        .readout b { color: var(--signal); font-weight: 600; font-size: 13px; }
+        .clock { font-family: var(--mono); font-size: 12px; color: var(--text-dim); letter-spacing: 0.5px; }
+
+        /* ---------- Layout ---------- */
+        main { display: flex; height: calc(100vh - 59px); }
+
+        /* ---------- Sidebar ---------- */
+        aside {
+            width: 300px;
+            flex-shrink: 0;
+            background:
+                linear-gradient(rgba(63,224,168,0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(63,224,168,0.025) 1px, transparent 1px),
+                var(--panel);
+            background-size: 28px 28px;
+            border-right: 1px solid var(--line);
+            display: flex; flex-direction: column;
+            overflow: hidden;
+        }
+        .panel-label {
+            font-family: var(--mono); font-size: 10px; font-weight: 500;
+            letter-spacing: 2px; text-transform: uppercase; color: var(--text-faint);
+            display: flex; align-items: center; gap: 8px;
+        }
+        .panel-label::before { content: ''; width: 6px; height: 6px; background: var(--signal); opacity: 0.7; }
+        .panel-section { padding: 14px 16px; border-bottom: 1px solid var(--line); }
+        .panel-section.grow { flex: 1; overflow-y: auto; border-bottom: none; }
+
+        /* Regions */
+        .regions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
         .region-chip {
-            transition: all 0.2s ease;
-            cursor: pointer;
-            user-select: none;
-            border: 1px solid rgba(255,255,255,0.08);
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 4px 9px;
+            border: 1px solid var(--line);
+            border-radius: 3px;
+            font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.4px;
+            color: var(--text-dim); background: transparent;
+            cursor: pointer; user-select: none;
+            transition: border-color .15s, color .15s, background .15s;
         }
-        .region-chip:hover { transform: translateY(-1px); }
+        .region-chip:hover { border-color: var(--line-strong); color: var(--text); }
         .region-chip.active {
-            border-color: rgba(255,255,255,0.25);
-            box-shadow: 0 0 12px rgba(255,255,255,0.05);
+            border-color: var(--signal);
+            color: var(--signal);
+            background: var(--signal-dim);
+            box-shadow: 0 0 10px rgba(63,224,168,0.12);
         }
+        .region-chip .n { opacity: 0.55; }
 
+        /* Heat legend */
+        .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; }
+        .legend-item { display: flex; align-items: center; gap: 5px; font-family: var(--mono); font-size: 10px; color: var(--text-faint); }
+        .legend-dot { width: 6px; height: 6px; border-radius: 50%; }
+
+        /* City list */
         .city-card {
-            transition: all 0.2s ease;
-            border: 1px solid rgba(255,255,255,0.05);
+            display: grid;
+            grid-template-columns: 24px 1fr auto;
+            grid-template-areas: "rank main count" ". initials initials";
+            gap: 3px 10px;
+            padding: 11px 10px;
+            border: 1px solid transparent;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background .15s, border-color .15s;
         }
-        .city-card:hover {
-            border-color: rgba(255,255,255,0.15);
-            background: rgba(255,255,255,0.04);
-            transform: translateX(2px);
+        .city-card:hover { background: var(--panel-2); border-color: var(--line); }
+        .co-rank {
+            grid-area: rank;
+            font-family: var(--mono); font-size: 11px; color: var(--text-faint);
+            padding-top: 2px;
+        }
+        .co-main { grid-area: main; min-width: 0; }
+        .co-name {
+            font-size: 13px; font-weight: 500; color: var(--text);
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .co-country { font-family: var(--mono); font-size: 10px; color: var(--text-faint); margin-top: 1px; }
+        .co-count {
+            grid-area: count;
+            font-family: var(--mono); font-size: 11px; font-weight: 600;
+            padding: 1px 6px; border: 1px solid; border-radius: 3px;
+            align-self: start;
+        }
+        .co-initials { grid-area: initials; display: flex; align-items: center; margin-top: 3px; }
+        .co-initial {
+            width: 18px; height: 18px; margin-right: 3px;
+            border-radius: 3px; border: 1px solid var(--line-strong);
+            background: rgba(63,224,168,0.05);
+            color: var(--signal);
+            font-family: var(--mono); font-size: 9px;
+            display: inline-grid; place-items: center;
+        }
+        .co-extra { font-family: var(--mono); font-size: 9px; color: var(--text-faint); margin-left: 2px; }
+
+        /* ---------- Map ---------- */
+        .map-wrap { position: relative; flex: 1; min-width: 0; }
+        #map { position: absolute; inset: 0; background: var(--void); }
+
+        .leaflet-container { background: var(--void) !important; font-family: var(--sans); }
+        .leaflet-control-zoom { border: 1px solid var(--line) !important; border-radius: 3px !important; }
+        .leaflet-control-zoom a {
+            background: var(--panel) !important; color: var(--text-dim) !important;
+            border-color: var(--line) !important;
+            width: 28px !important; height: 28px !important; line-height: 28px !important;
+            font-family: var(--mono);
+        }
+        .leaflet-control-zoom a:hover { background: var(--panel-2) !important; color: var(--signal) !important; }
+        .leaflet-control-attribution {
+            background: rgba(4,6,11,0.7) !important; color: var(--text-faint) !important;
+            font-family: var(--mono); font-size: 9px !important;
+        }
+        .leaflet-control-attribution a { color: var(--text-dim) !important; }
+
+        /* HUD overlays */
+        .map-fx {
+            position: absolute; inset: 0; pointer-events: none; z-index: 900;
+            background:
+                radial-gradient(ellipse at 50% 42%, rgba(63,224,168,0.05), transparent 60%),
+                radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.55) 100%);
+        }
+        .hud-corner { position: absolute; width: 20px; height: 20px; z-index: 1000; pointer-events: none; opacity: 0.55; }
+        .hud-corner.tl { top: 10px; left: 10px; border-top: 1px solid var(--signal); border-left: 1px solid var(--signal); }
+        .hud-corner.tr { top: 10px; right: 10px; border-top: 1px solid var(--signal); border-right: 1px solid var(--signal); }
+        .hud-corner.bl { bottom: 10px; left: 10px; border-bottom: 1px solid var(--signal); border-left: 1px solid var(--signal); }
+        .hud-corner.br { bottom: 10px; right: 10px; border-bottom: 1px solid var(--signal); border-right: 1px solid var(--signal); }
+
+        .coord {
+            position: absolute; left: 16px; bottom: 12px; z-index: 1000; pointer-events: none;
+            font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.6px; color: var(--signal);
+            opacity: 0.85;
+        }
+        .coord .lbl { color: var(--text-faint); }
+
+        .crosshair {
+            position: absolute; left: 0; top: 0; z-index: 1000; pointer-events: none;
+            opacity: 0; transition: opacity .12s;
+        }
+        .crosshair::before, .crosshair::after {
+            content: ''; position: absolute; background: var(--signal); opacity: 0.5;
+        }
+        .crosshair::before { width: 1px; height: 26px; left: -0.5px; top: -13px; }
+        .crosshair::after { width: 26px; height: 1px; top: -0.5px; left: -13px; }
+
+        /* ---------- Popup ---------- */
+        .leaflet-popup-content-wrapper {
+            background: var(--panel-2);
+            color: var(--text);
+            border: 1px solid var(--line-strong);
+            border-radius: 5px;
+            box-shadow: 0 18px 50px rgba(0,0,0,0.6), 0 0 0 1px rgba(63,224,168,0.08);
+        }
+        .leaflet-popup-content { margin: 0; }
+        .leaflet-popup-tip { background: var(--panel-2); border: 1px solid var(--line-strong); }
+        .leaflet-popup-close-button { color: var(--text-faint) !important; font-family: var(--mono); }
+
+        .pop { min-width: 260px; max-width: 320px; padding: 14px 15px; }
+        .pop-head { display: flex; align-items: center; gap: 8px; padding-bottom: 9px; border-bottom: 1px solid var(--line); }
+        .pop-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+        .pop-title { font-family: var(--display); font-weight: 600; font-size: 15px; color: #eef3f9; }
+        .pop-count {
+            margin-left: auto; font-family: var(--mono); font-size: 11px; font-weight: 600;
+            padding: 1px 7px; border: 1px solid; border-radius: 3px;
+        }
+        .pop-meta { font-family: var(--mono); font-size: 10px; color: var(--text-faint); margin: 8px 0 10px; letter-spacing: 0.4px; }
+        .pop-list { display: flex; flex-direction: column; max-height: 280px; overflow-y: auto; padding-right: 3px; }
+        .pop-row {
+            display: flex; align-items: center; gap: 9px;
+            padding: 6px 7px; border-radius: 4px;
+            color: var(--text); transition: background .12s;
+        }
+        .pop-row:hover { background: rgba(63,224,168,0.06); }
+        .pop-idx { font-family: var(--mono); font-size: 10px; color: var(--text-faint); flex-shrink: 0; }
+        .pop-name { font-size: 12.5px; line-height: 1.3; flex: 1; }
+        .pop-arrow { color: var(--text-faint); font-size: 12px; flex-shrink: 0; }
+
+        /* ---------- Motion ---------- */
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+
+        @media (prefers-reduced-motion: reduce) {
+            .live-dot { animation: none; }
         }
 
-        .stat-glow {
-            font-family: 'JetBrains Mono', monospace;
-        }
-
-        .leaflet-container {
-            background: #0c1021 !important;
-        }
-        
-        .pulse-dot {
-            animation: pulse 2s ease-in-out infinite;
-        }
-        @keyframes pulse {
-            0%, 100% { opacity: 0.7; }
-            50% { opacity: 1; }
+        /* ---------- Responsive ---------- */
+        @media (max-width: 820px) {
+            body { overflow: auto; }
+            main { flex-direction: column; height: auto; }
+            aside { width: 100%; max-height: 42vh; border-right: none; border-bottom: 1px solid var(--line); }
+            .map-wrap { height: 58vh; }
+            .status { gap: 12px; }
+            .clock, .readout:not(.keep) { display: none; }
         }
     </style>
 </head>
-<body class="h-screen w-screen overflow-hidden bg-[#0c1021] flex flex-col text-gray-200">
+<body>
 
-    <!-- Header -->
-    <header class="bg-[#0f1328] border-b border-white/5 z-20 relative">
-        <div class="px-5 py-3 flex justify-between items-center">
-            <div class="flex items-center gap-3">
-                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center text-white text-sm font-bold shadow-lg shadow-cyan-500/20">R</div>
-                <div>
-                    <h1 class="text-base font-bold text-white tracking-tight">World Robotics Company Atlas</h1>
-                    <p class="text-[11px] text-gray-500 -mt-0.5">Global landscape as of 2025 Q1</p>
-                </div>
+    <header>
+        <div class="logo">
+            <div class="logo-mark">R</div>
+            <div>
+                <div class="logo-title">World Robotics Company Atlas</div>
+                <div class="logo-sub">Global monitoring · 2025 Q1</div>
             </div>
-            <div class="flex items-center gap-3">
-                <div class="hidden sm:flex items-center gap-2 text-xs text-gray-500">
-                    <span id="city-count" class="stat-glow text-cyan-400 font-semibold">0</span><span>cities</span>
-                    <span class="text-gray-700">·</span>
-                    <span id="total-count" class="stat-glow text-cyan-400 font-semibold">0</span><span>companies</span>
-                </div>
-            </div>
+        </div>
+        <div class="status">
+            <span class="live"><span class="live-dot"></span>Online</span>
+            <span class="readout keep">Cities <b id="city-count">0</b></span>
+            <span class="readout keep">Companies <b id="total-count">0</b></span>
+            <span class="clock" id="clock">--:--:-- UTC</span>
         </div>
     </header>
 
-    <main class="flex-1 flex overflow-hidden">
-        
-        <!-- Sidebar -->
-        <aside class="w-80 lg:w-[340px] bg-[#0f1328] flex flex-col z-20 overflow-hidden border-r border-white/5">
-            
-            <!-- Region filters -->
-            <div class="p-4 pb-3 border-b border-white/5">
-                <p class="text-[11px] text-gray-500 uppercase tracking-widest mb-2.5 font-medium">Filter by Region</p>
-                <div class="flex flex-wrap gap-1.5" id="region-filters">
-                    <!-- JS generated -->
+    <main>
+        <aside>
+            <div class="panel-section">
+                <div class="panel-label">Regions</div>
+                <div class="regions" id="region-filters"></div>
+            </div>
+            <div class="panel-section">
+                <div class="panel-label">Density</div>
+                <div class="legend" id="legend">
+                    <span class="legend-item"><span class="legend-dot" style="background:var(--rose)"></span>10+</span>
+                    <span class="legend-item"><span class="legend-dot" style="background:var(--amber)"></span>5–9</span>
+                    <span class="legend-item"><span class="legend-dot" style="background:var(--cyan)"></span>3–4</span>
+                    <span class="legend-item"><span class="legend-dot" style="background:var(--slate)"></span>1–2</span>
                 </div>
             </div>
-
-            <!-- Heat legend -->
-            <div class="px-4 py-2.5 border-b border-white/5 flex gap-3 text-[10px] text-gray-500">
-                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-500"></span>10+</span>
-                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-500"></span>5–9</span>
-                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-cyan-500"></span>3–4</span>
-                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-slate-400"></span>1–2</span>
+            <div class="panel-section grow">
+                <div class="panel-label" style="margin-bottom:8px">City index</div>
+                <div id="city-list"></div>
             </div>
-            
-            <!-- City list -->
-            <div class="flex-1 overflow-y-auto p-2.5" id="city-list"></div>
         </aside>
 
-        <!-- Map -->
-        <section class="flex-1 relative">
+        <section class="map-wrap">
             <div id="map"></div>
+            <div class="map-fx"></div>
+            <div class="hud-corner tl"></div>
+            <div class="hud-corner tr"></div>
+            <div class="hud-corner bl"></div>
+            <div class="hud-corner br"></div>
+            <div class="crosshair" id="crosshair"></div>
+            <div class="coord" id="coord"><span class="lbl">SCAN</span> LAT --.---- · LNG --.----</div>
         </section>
     </main>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-    
+
     <script>
         let cityData = [];
         let activeRegion = 'All';
@@ -155,7 +367,6 @@
 
         L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-        // Dark tile layer
         L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
             attribution: '&copy; <a href="https://carto.com/">CARTO</a> &copy; <a href="https://www.openstreetmap.org/copyright">OSM</a>',
             subdomains: 'abcd',
@@ -166,49 +377,35 @@
         const cityListContainer = document.getElementById('city-list');
         const regionContainer = document.getElementById('region-filters');
 
-        // Region color palette
-        const regionColors = {
-            'Asia-Pacific': { dot: '#06b6d4', bg: 'rgba(6,182,212,0.12)', text: '#22d3ee', border: 'rgba(6,182,212,0.3)' },
-            'North America': { dot: '#8b5cf6', bg: 'rgba(139,92,246,0.12)', text: '#a78bfa', border: 'rgba(139,92,246,0.3)' },
-            'Europe': { dot: '#f59e0b', bg: 'rgba(245,158,11,0.12)', text: '#fbbf24', border: 'rgba(245,158,11,0.3)' },
-            'Middle East': { dot: '#ef4444', bg: 'rgba(239,68,68,0.12)', text: '#f87171', border: 'rgba(239,68,68,0.3)' },
-            'Latin America': { dot: '#22c55e', bg: 'rgba(34,197,94,0.12)', text: '#4ade80', border: 'rgba(34,197,94,0.3)' }
-        };
-
         // Heat colors by company count
         function getHeatColor(count) {
-            if (count >= 10) return { fill: '#f43f5e', glow: 'rgba(244,63,94,0.4)', label: 'rose' };
-            if (count >= 5)  return { fill: '#f59e0b', glow: 'rgba(245,158,11,0.35)', label: 'amber' };
-            if (count >= 3)  return { fill: '#06b6d4', glow: 'rgba(6,182,212,0.3)', label: 'cyan' };
-            return { fill: '#94a3b8', glow: 'rgba(148,163,184,0.2)', label: 'slate' };
+            if (count >= 10) return { fill: '#f0556a', label: 'rose' };
+            if (count >= 5)  return { fill: '#f2a93b', label: 'amber' };
+            if (count >= 3)  return { fill: '#4fb6e0', label: 'cyan' };
+            return { fill: '#5c6878', label: 'slate' };
         }
 
         function buildPopupContent(item) {
-            const rc = regionColors[item.region] || regionColors['Asia-Pacific'];
-            const companiesHtml = item.companies.map(c => {
+            const heat = getHeatColor(item.companies.length);
+            const rows = item.companies.map((c, i) => {
                 const url = c.url || `https://www.google.com/search?q=${encodeURIComponent(c.name.replace(/\s*\(.*?\)\s*/g, '') + ' robotics company')}`;
                 return `
-                <a href="${url}" target="_blank" rel="noopener noreferrer"
-                   style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);text-decoration:none;color:#cbd5e1;transition:all 0.15s;"
-                   onmouseover="this.style.background='rgba(255,255,255,0.08)';this.style.borderColor='rgba(255,255,255,0.15)';this.style.color='#f1f5f9'"
-                   onmouseout="this.style.background='rgba(255,255,255,0.03)';this.style.borderColor='rgba(255,255,255,0.06)';this.style.color='#cbd5e1'">
-                    <span style="width:24px;height:24px;border-radius:6px;background:${rc.bg};border:1px solid ${rc.border};display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:${rc.text};flex-shrink:0;">${c.name.charAt(0)}</span>
-                    <span style="font-size:12.5px;line-height:1.3;flex:1;">${c.name}</span>
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity:0.3;flex-shrink:0;"><path d="M7 17L17 7M17 7H7M17 7V17"/></svg>
+                <a class="pop-row" href="${url}" target="_blank" rel="noopener noreferrer">
+                    <span class="pop-idx">${String(i + 1).padStart(2, '0')}</span>
+                    <span class="pop-name">${c.name}</span>
+                    <span class="pop-arrow">↗</span>
                 </a>`;
             }).join('');
 
             return `
-                <div style="min-width:260px;max-width:320px;">
-                    <div style="display:flex;align-items:center;gap:6px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.06);">
-                        <span style="width:8px;height:8px;border-radius:50%;background:${rc.dot};"></span>
-                        <span style="font-size:15px;font-weight:700;color:#f1f5f9;">${item.city}</span>
-                        <span style="margin-left:auto;font-size:11px;color:${rc.text};background:${rc.bg};padding:2px 8px;border-radius:99px;border:1px solid ${rc.border};">${item.companies.length}</span>
+                <div class="pop">
+                    <div class="pop-head">
+                        <span class="pop-dot" style="background:${heat.fill}"></span>
+                        <span class="pop-title">${item.city}</span>
+                        <span class="pop-count" style="color:${heat.fill};border-color:${heat.fill}40">${item.companies.length}</span>
                     </div>
-                    <div style="font-size:11px;color:#64748b;margin-bottom:8px;">${item.country} · ${item.region}</div>
-                    <div style="display:flex;flex-direction:column;gap:4px;max-height:280px;overflow-y:auto;padding-right:4px;">
-                        ${companiesHtml}
-                    </div>
+                    <div class="pop-meta">${item.country} · ${item.region}</div>
+                    <div class="pop-list">${rows}</div>
                 </div>`;
         }
 
@@ -217,86 +414,80 @@
             markers = {};
             markerObjects = [];
             cityListContainer.innerHTML = '';
-            
+
             const filtered = activeRegion === 'All' ? cityData : cityData.filter(c => c.region === activeRegion);
-            
-            // Sort by company count descending
             const sorted = [...filtered].sort((a, b) => b.companies.length - a.companies.length);
-            
+
             let totalCompanies = 0;
 
             sorted.forEach((item, idx) => {
                 totalCompanies += item.companies.length;
                 const heat = getHeatColor(item.companies.length);
-                const rc = regionColors[item.region] || regionColors['Asia-Pacific'];
                 const radius = Math.max(5, Math.min(22, item.companies.length * 1.8 + 3));
                 const popupContent = buildPopupContent(item);
 
-                // Glow ring
-                const glow = L.circleMarker([item.lat, item.lng], {
-                    radius: radius + 8,
-                    fillColor: heat.fill,
-                    color: 'transparent',
-                    fillOpacity: 0.12,
+                // Range ring
+                const ring = L.circleMarker([item.lat, item.lng], {
+                    radius: radius + 6,
+                    color: heat.fill,
+                    weight: 1,
+                    opacity: 0.35,
+                    fill: false,
                     interactive: false
                 }).addTo(markerGroup);
 
-                // Main dot
+                // Glow
+                const glow = L.circleMarker([item.lat, item.lng], {
+                    radius: radius + 9,
+                    fillColor: heat.fill,
+                    color: 'transparent',
+                    fillOpacity: 0.10,
+                    interactive: false
+                }).addTo(markerGroup);
+
+                // Core
                 const dot = L.circleMarker([item.lat, item.lng], {
                     radius: radius,
                     fillColor: heat.fill,
-                    color: 'rgba(255,255,255,0.15)',
+                    color: 'rgba(255,255,255,0.35)',
                     weight: 1,
-                    fillOpacity: 0.85
+                    fillOpacity: 0.9
                 }).addTo(markerGroup);
-                
+
                 dot.bindPopup(popupContent, { maxWidth: 360 });
 
                 dot.on('mouseover', function() {
-                    this.setStyle({ fillOpacity: 1, weight: 2, color: 'rgba(255,255,255,0.4)' });
-                    glow.setStyle({ fillOpacity: 0.25 });
+                    this.setStyle({ fillOpacity: 1, weight: 2 });
+                    glow.setStyle({ fillOpacity: 0.22 });
+                    ring.setStyle({ opacity: 0.8 });
                 });
                 dot.on('mouseout', function() {
-                    this.setStyle({ fillOpacity: 0.85, weight: 1, color: 'rgba(255,255,255,0.15)' });
-                    glow.setStyle({ fillOpacity: 0.12 });
+                    this.setStyle({ fillOpacity: 0.9, weight: 1 });
+                    glow.setStyle({ fillOpacity: 0.10 });
+                    ring.setStyle({ opacity: 0.35 });
                 });
 
-                markers[item.id] = function() {
-                    dot.openPopup();
-                };
-                markerObjects.push({ dot, glow });
+                markers[item.id] = function() { dot.openPopup(); };
+                markerObjects.push({ dot, glow, ring });
 
                 // Sidebar card
                 const card = document.createElement('div');
-                card.className = 'city-card mb-1.5 rounded-lg cursor-pointer p-2.5';
+                card.className = 'city-card';
                 card.onclick = () => focusCity(item.id, item.lat, item.lng);
 
-                const logos = item.companies.slice(0, 4).map(c => {
-                    const initial = c.name.charAt(0);
-                    return `<span class="w-5 h-5 rounded-md inline-flex items-center justify-center -ml-1 text-[9px] font-semibold shadow-sm"
-                             style="background:${rc.bg};color:${rc.text};border:1px solid ${rc.border};">${initial}</span>`;
+                const initials = item.companies.slice(0, 4).map(c => {
+                    return `<span class="co-initial">${c.name.charAt(0)}</span>`;
                 }).join('');
-                const extra = item.companies.length > 4 ? `<span class="text-[9px] text-gray-500 ml-1">+${item.companies.length - 4}</span>` : '';
+                const extra = item.companies.length > 4 ? `<span class="co-extra">+${item.companies.length - 4}</span>` : '';
 
                 card.innerHTML = `
-                    <div class="flex items-center gap-2.5">
-                        <div class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold flex-shrink-0"
-                             style="background:${heat.glow};color:${heat.fill};">
-                            ${idx + 1}
-                        </div>
-                        <div class="flex-1 min-w-0">
-                            <div class="flex items-center gap-1.5">
-                                <span class="text-[13px] font-semibold text-gray-100 truncate">${item.city}</span>
-                                <span class="text-[10px] px-1.5 py-0.5 rounded-full font-medium flex-shrink-0"
-                                      style="background:${rc.bg};color:${rc.text};border:1px solid ${rc.border};">${item.companies.length}</span>
-                            </div>
-                            <div class="text-[10px] text-gray-500 mt-0.5">${item.country}</div>
-                        </div>
-                        <svg class="w-3.5 h-3.5 text-gray-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                    <span class="co-rank">${String(idx + 1).padStart(2, '0')}</span>
+                    <div class="co-main">
+                        <div class="co-name">${item.city}</div>
+                        <div class="co-country">${item.country}</div>
                     </div>
-                    <div class="flex items-center mt-2 pl-[38px]">
-                        ${logos}${extra}
-                    </div>
+                    <span class="co-count" style="color:${heat.fill};border-color:${heat.fill}40">${item.companies.length}</span>
+                    <div class="co-initials">${initials}${extra}</div>
                 `;
                 cityListContainer.appendChild(card);
             });
@@ -310,23 +501,12 @@
             regionContainer.innerHTML = '';
 
             regions.forEach(r => {
-                const chip = document.createElement('span');
-                const rc = regionColors[r] || null;
                 const isAll = r === 'All';
                 const count = isAll ? cityData.length : cityData.filter(c => c.region === r).length;
-                
-                chip.className = `region-chip inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium ${activeRegion === r ? 'active' : ''}`;
-                
-                if (activeRegion === r) {
-                    chip.style.background = isAll ? 'rgba(255,255,255,0.1)' : rc.bg;
-                    chip.style.color = isAll ? '#e2e8f0' : rc.text;
-                    chip.style.borderColor = isAll ? 'rgba(255,255,255,0.2)' : rc.border;
-                } else {
-                    chip.style.background = 'rgba(255,255,255,0.03)';
-                    chip.style.color = '#64748b';
-                }
 
-                chip.innerHTML = `${!isAll ? `<span class="w-1.5 h-1.5 rounded-full" style="background:${rc?.dot || '#94a3b8'}"></span>` : ''}${r} <span style="opacity:0.5">${count}</span>`;
+                const chip = document.createElement('span');
+                chip.className = `region-chip${activeRegion === r ? ' active' : ''}`;
+                chip.innerHTML = `${r} <span class="n">${count}</span>`;
                 chip.onclick = () => {
                     activeRegion = r;
                     buildRegionFilters();
@@ -352,7 +532,29 @@
             }, 900);
         };
 
-        // Load data from external file (relative fetch works on GitHub Pages)
+        // HUD: live clock
+        const clockEl = document.getElementById('clock');
+        function tick() {
+            clockEl.textContent = new Date().toUTCString().slice(17, 25) + ' UTC';
+        }
+        tick();
+        setInterval(tick, 1000);
+
+        // HUD: crosshair + coordinate readout
+        const crosshairEl = document.getElementById('crosshair');
+        const coordEl = document.getElementById('coord');
+        map.on('mousemove', function(e) {
+            const p = map.latLngToContainerPoint(e.latlng);
+            crosshairEl.style.left = p.x + 'px';
+            crosshairEl.style.top = p.y + 'px';
+            crosshairEl.style.opacity = '1';
+            const lat = e.latlng.lat.toFixed(4).padStart(8, ' ');
+            const lng = e.latlng.lng.toFixed(4).padStart(9, ' ');
+            coordEl.innerHTML = `<span class="lbl">SCAN</span> LAT ${lat} · LNG ${lng}`;
+        });
+        map.on('mouseout', function() { crosshairEl.style.opacity = '0'; });
+
+        // Load data
         fetch('companies.json')
             .then(res => {
                 if (!res.ok) throw new Error('HTTP ' + res.status);
