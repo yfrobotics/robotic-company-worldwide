@@ -204,6 +204,9 @@
         #map { position: absolute; inset: 0; background: var(--void); }
 
         .leaflet-container { background: var(--void) !important; font-family: var(--sans); }
+        .atlas-basemap {
+            filter: invert(1) hue-rotate(180deg) saturate(0.3) brightness(0.75);
+        }
         .leaflet-control-zoom { border: 1px solid var(--line) !important; border-radius: 3px !important; }
         .leaflet-control-zoom a {
             background: var(--panel) !important; color: var(--text-dim) !important;
@@ -367,9 +370,10 @@
 
         L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-            attribution: '&copy; <a href="https://carto.com/">CARTO</a> &copy; <a href="https://www.openstreetmap.org/copyright">OSM</a>',
-            subdomains: 'abcd',
+        // Key-free tiles; style only the basemap so markers retain their heat colors.
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+            className: 'atlas-basemap',
             maxZoom: 19
         }).addTo(map);
 
