@@ -1,397 +1,1945 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>World Robotics Company Atlas</title>
+    <title>World Robotics Company Atlas // Mission Control</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
 
     <style>
         :root {
-            --void: #04060b;
-            --panel: #080c14;
-            --panel-2: #0c111c;
-            --line: rgba(148, 172, 205, 0.10);
-            --line-strong: rgba(148, 172, 205, 0.22);
+            /* Light Theme (Default) */
+            --void: #f8fafc;
+            --panel: #ffffff;
+            --panel-2: #f1f5f9;
+            --panel-3: #e2e8f0;
+            --panel-glass: rgba(255, 255, 255, 0.94);
+            --card-bg: rgba(241, 245, 249, 0.7);
+            --subpanel-bg: rgba(248, 250, 252, 0.95);
+            
+            --line: rgba(203, 213, 225, 0.8);
+            --line-strong: rgba(148, 163, 184, 0.6);
+            --line-glow: rgba(13, 148, 136, 0.2);
 
-            --signal: #3fe0a8;
-            --signal-dim: rgba(63, 224, 168, 0.14);
+            --signal: #0d9488;
+            --signal-dim: rgba(13, 148, 136, 0.10);
+            --signal-glow: rgba(13, 148, 136, 0.25);
 
-            --rose: #f0556a;
-            --amber: #f2a93b;
-            --cyan: #4fb6e0;
-            --slate: #5c6878;
+            --rose: #e11d48;
+            --rose-dim: rgba(225, 29, 72, 0.10);
+            --amber: #d97706;
+            --amber-dim: rgba(217, 119, 6, 0.10);
+            --cyan: #0284c7;
+            --cyan-dim: rgba(2, 132, 199, 0.10);
+            --slate: #64748b;
+            --slate-dim: rgba(100, 116, 139, 0.12);
 
-            --text: #cbd6e4;
-            --text-dim: #8a96a8;
-            --text-faint: #525c6c;
+            --text: #1e293b;
+            --text-dim: #475569;
+            --text-faint: #94a3b8;
+            --text-highlight: #0f172a;
 
             --display: 'Chakra Petch', sans-serif;
-            --sans: 'IBM Plex Sans', sans-serif;
+            --sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
             --mono: 'IBM Plex Mono', monospace;
+
+            --shadow-hud: 0 10px 30px -10px rgba(0, 0, 0, 0.08), 0 0 1px rgba(0, 0, 0, 0.12);
+            --drawer-shadow: -10px 0 35px rgba(0, 0, 0, 0.12);
+            --popup-shadow: 0 12px 32px rgba(15, 23, 42, 0.12), 0 0 0 1px rgba(13, 148, 136, 0.2);
+            --toast-shadow: 0 8px 24px rgba(15, 23, 42, 0.12), 0 0 8px rgba(13, 148, 136, 0.15);
+            --corridor-color: #0d9488;
+            --drawer-width: 380px;
+        }
+
+        /* Dark Theme Override */
+        [data-theme="dark"] {
+            --void: #03060c;
+            --panel: #070c16;
+            --panel-2: #0c1424;
+            --panel-3: #121c32;
+            --panel-glass: rgba(7, 12, 22, 0.88);
+            --card-bg: rgba(12, 20, 36, 0.25);
+            --subpanel-bg: rgba(8, 12, 20, 0.7);
+            
+            --line: rgba(148, 172, 205, 0.12);
+            --line-strong: rgba(148, 172, 205, 0.28);
+            --line-glow: rgba(0, 243, 166, 0.25);
+
+            --signal: #00f3a6;
+            --signal-dim: rgba(0, 243, 166, 0.12);
+            --signal-glow: rgba(0, 243, 166, 0.4);
+
+            --rose: #ff3366;
+            --rose-dim: rgba(255, 51, 102, 0.15);
+            --amber: #ffb830;
+            --amber-dim: rgba(255, 184, 48, 0.15);
+            --cyan: #00d2ff;
+            --cyan-dim: rgba(0, 210, 255, 0.15);
+            --slate: #64748b;
+            --slate-dim: rgba(100, 116, 139, 0.18);
+
+            --text: #d8e2ef;
+            --text-dim: #94a3b8;
+            --text-faint: #526074;
+            --text-highlight: #ffffff;
+
+            --shadow-hud: 0 10px 30px -10px rgba(0, 0, 0, 0.8), 0 0 15px rgba(0, 243, 166, 0.08);
+            --drawer-shadow: -10px 0 35px rgba(0, 0, 0, 0.7);
+            --popup-shadow: 0 16px 40px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(0, 243, 166, 0.12);
+            --toast-shadow: 0 8px 24px rgba(0, 0, 0, 0.8), 0 0 12px rgba(0, 243, 166, 0.2);
+            --corridor-color: #00f3a6;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        html, body { height: 100%; }
+        html, body { height: 100%; width: 100%; }
         body {
             font-family: var(--sans);
             background: var(--void);
             color: var(--text);
             overflow: hidden;
-            font-size: 14px;
+            font-size: 13.5px;
             -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            transition: background-color .2s ease, color .2s ease;
         }
         a { color: inherit; text-decoration: none; }
+        button, input, select { font-family: inherit; }
 
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: rgba(148,172,205,0.16); border-radius: 10px; }
-        ::-webkit-scrollbar-thumb:hover { background: rgba(148,172,205,0.30); }
+        /* Custom HUD scrollbar */
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: var(--panel-2); }
+        ::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--signal); }
 
         :focus-visible { outline: 1px solid var(--signal); outline-offset: 2px; }
 
-        /* ---------- Header / status bar ---------- */
+        /* Ambient subtle scanlines overlay */
+        .scanlines {
+            position: fixed; inset: 0; pointer-events: none; z-index: 9999;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%);
+            background-size: 100% 4px;
+            opacity: 0;
+            transition: opacity .25s ease;
+        }
+        [data-theme="dark"] .scanlines {
+            opacity: 0.16;
+        }
+
+        /* ---------- Header / Telemetry Bar ---------- */
         header {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 24px;
-            padding: 12px 20px;
+            gap: 16px;
+            padding: 9px 18px;
             background: var(--panel);
             border-bottom: 1px solid var(--line);
-        }
-        .logo { display: flex; align-items: center; gap: 14px; }
-        .logo-mark {
             position: relative;
-            width: 34px; height: 34px;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+            transition: background .2s ease, border-color .2s ease;
+        }
+        [data-theme="dark"] header {
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .logo-wrap {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            user-select: none;
+            cursor: pointer;
+        }
+        .logo-glyph {
+            position: relative;
+            width: 36px; height: 36px;
             border: 1px solid var(--line-strong);
+            background: var(--signal-dim);
             border-radius: 6px;
             display: grid; place-items: center;
             color: var(--signal);
-            font-family: var(--mono); font-size: 15px; font-weight: 600;
+            transition: all .2s ease;
         }
-        .logo-mark::before, .logo-mark::after {
-            content: ''; position: absolute; background: var(--signal); opacity: 0.5;
+        .logo-wrap:hover .logo-glyph {
+            border-color: var(--signal);
+            box-shadow: 0 0 14px var(--signal-glow);
         }
-        .logo-mark::before { width: 1px; height: 6px; top: -3px; }
-        .logo-mark::after { width: 6px; height: 1px; right: -3px; }
+        .logo-glyph svg {
+            width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8;
+        }
+        .logo-glyph::before, .logo-glyph::after {
+            content: ''; position: absolute; background: var(--signal);
+        }
+        .logo-glyph::before { width: 1px; height: 6px; top: -3px; }
+        .logo-glyph::after { width: 6px; height: 1px; right: -3px; }
+
+        .logo-text { display: flex; flex-direction: column; }
         .logo-title {
-            font-family: var(--display); font-weight: 600;
-            font-size: 15px; letter-spacing: 0.4px; color: #e8eef6;
+            font-family: var(--display);
+            font-weight: 700;
+            font-size: 15px;
+            letter-spacing: 0.6px;
+            color: var(--text-highlight);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .logo-badge {
+            font-family: var(--mono);
+            font-size: 9px;
+            font-weight: 600;
+            padding: 1px 5px;
+            border-radius: 3px;
+            background: var(--signal-dim);
+            color: var(--signal);
+            border: 1px solid var(--signal);
+            letter-spacing: 0.8px;
         }
         .logo-sub {
-            font-family: var(--mono); font-size: 10px; letter-spacing: 1.6px;
-            color: var(--text-faint); text-transform: uppercase; margin-top: 1px;
+            font-family: var(--mono);
+            font-size: 9.5px;
+            letter-spacing: 1.5px;
+            color: var(--text-faint);
+            text-transform: uppercase;
+            margin-top: 1px;
         }
-        .status { display: flex; align-items: center; gap: 22px; }
-        .live {
-            display: flex; align-items: center; gap: 6px;
-            font-family: var(--mono); font-size: 10px; letter-spacing: 1.4px;
-            color: var(--signal); text-transform: uppercase;
+
+        /* Telemetry stats */
+        .telemetry-bar {
+            display: flex;
+            align-items: center;
+            gap: 16px;
         }
-        .live-dot {
-            width: 7px; height: 7px; border-radius: 50%;
+        .telemetry-item {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+            font-family: var(--mono);
+            font-size: 10px;
+            letter-spacing: 1.2px;
+            color: var(--text-faint);
+            text-transform: uppercase;
+        }
+        .telemetry-item b {
+            color: var(--signal);
+            font-weight: 700;
+            font-size: 13.5px;
+            letter-spacing: 0.4px;
+        }
+        .telemetry-live {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: var(--mono);
+            font-size: 9.5px;
+            letter-spacing: 1.5px;
+            color: var(--signal);
+            text-transform: uppercase;
+            padding: 3px 8px;
+            background: var(--signal-dim);
+            border: 1px solid var(--signal);
+            border-radius: 4px;
+        }
+        .telemetry-pulse {
+            width: 6px; height: 6px; border-radius: 50%;
             background: var(--signal);
             box-shadow: 0 0 8px var(--signal);
-            animation: blink 2s ease-in-out infinite;
+            animation: radar-blink 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
         }
-        .readout {
-            display: flex; align-items: baseline; gap: 6px;
-            font-family: var(--mono); font-size: 10px; letter-spacing: 1.2px;
-            color: var(--text-faint); text-transform: uppercase;
+
+        /* Quick action buttons in header */
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
-        .readout b { color: var(--signal); font-weight: 600; font-size: 13px; }
-        .clock { font-family: var(--mono); font-size: 12px; color: var(--text-dim); letter-spacing: 0.5px; }
+        .hud-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 10px;
+            background: var(--panel-2);
+            border: 1px solid var(--line);
+            border-radius: 4px;
+            color: var(--text-dim);
+            font-family: var(--mono);
+            font-size: 10.5px;
+            font-weight: 500;
+            letter-spacing: 0.8px;
+            cursor: pointer;
+            transition: all .15s ease;
+            user-select: none;
+            white-space: nowrap;
+        }
+        .hud-btn:hover {
+            background: var(--panel-3);
+            border-color: var(--line-strong);
+            color: var(--text-highlight);
+        }
+        .hud-btn.active, .hud-btn:active {
+            border-color: var(--signal);
+            color: var(--signal);
+            background: var(--signal-dim);
+        }
+        .hud-btn svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; }
 
-        /* ---------- Layout ---------- */
-        main { display: flex; height: calc(100vh - 59px); }
+        .clock-readout {
+            font-family: var(--mono);
+            font-size: 11.5px;
+            color: var(--text-dim);
+            letter-spacing: 1px;
+            padding: 4px 8px;
+            border-left: 1px solid var(--line);
+            margin-left: 4px;
+        }
+        .clock-readout .colon {
+            animation: colon-flash 1s infinite;
+        }
 
-        /* ---------- Sidebar ---------- */
-        aside {
-            width: 300px;
-            flex-shrink: 0;
-            background:
-                linear-gradient(rgba(63,224,168,0.025) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(63,224,168,0.025) 1px, transparent 1px),
-                var(--panel);
-            background-size: 28px 28px;
-            border-right: 1px solid var(--line);
-            display: flex; flex-direction: column;
+        /* ---------- Main Workspace Layout ---------- */
+        main {
+            display: flex;
+            height: calc(100vh - 55px);
+            width: 100%;
+            position: relative;
             overflow: hidden;
         }
-        .panel-label {
-            font-family: var(--mono); font-size: 10px; font-weight: 500;
-            letter-spacing: 2px; text-transform: uppercase; color: var(--text-faint);
-            display: flex; align-items: center; gap: 8px;
-        }
-        .panel-label::before { content: ''; width: 6px; height: 6px; background: var(--signal); opacity: 0.7; }
-        .panel-section { padding: 14px 16px; border-bottom: 1px solid var(--line); }
-        .panel-section.grow { flex: 1; overflow-y: auto; border-bottom: none; }
 
-        /* Regions */
-        .regions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+        /* ---------- Sidebar Navigation ---------- */
+        aside {
+            width: 340px;
+            flex-shrink: 0;
+            background: var(--panel);
+            border-right: 1px solid var(--line);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+            z-index: 950;
+            transition: transform .25s ease, background-color .2s ease, border-color .2s ease;
+        }
+
+        /* Search Omnibox */
+        .search-container {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--line);
+            background: var(--subpanel-bg);
+            position: relative;
+            transition: background-color .2s ease;
+        }
+        .search-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .search-icon {
+            position: absolute;
+            left: 10px;
+            width: 14px; height: 14px;
+            stroke: var(--text-faint);
+            fill: none;
+            stroke-width: 2;
+            pointer-events: none;
+        }
+        .search-input {
+            width: 100%;
+            padding: 7px 32px 7px 32px;
+            background: var(--panel-2);
+            border: 1px solid var(--line);
+            border-radius: 4px;
+            color: var(--text);
+            font-size: 12px;
+            font-family: var(--mono);
+            letter-spacing: 0.3px;
+            transition: all .15s ease;
+        }
+        .search-input::placeholder { color: var(--text-faint); }
+        .search-input:focus {
+            border-color: var(--signal);
+            box-shadow: 0 0 10px var(--line-glow);
+            background: var(--panel);
+            outline: none;
+        }
+        .search-shortcut {
+            position: absolute;
+            right: 8px;
+            font-family: var(--mono);
+            font-size: 9px;
+            color: var(--text-faint);
+            background: var(--panel-3);
+            padding: 2px 5px;
+            border-radius: 3px;
+            border: 1px solid var(--line);
+            pointer-events: none;
+        }
+        .search-clear {
+            position: absolute;
+            right: 8px;
+            width: 18px; height: 18px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: var(--panel-3);
+            border: 1px solid var(--line);
+            border-radius: 50%;
+            color: var(--text-dim);
+            cursor: pointer;
+            font-size: 10px;
+        }
+        .search-clear:hover { color: var(--rose); }
+
+        /* View Mode Tabs (Hubs / Companies) */
+        .tab-bar {
+            display: flex;
+            border-bottom: 1px solid var(--line);
+            background: var(--panel-2);
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 9px 8px;
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid transparent;
+            color: var(--text-faint);
+            font-family: var(--mono);
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all .15s ease;
+        }
+        .tab-btn:hover { color: var(--text-dim); }
+        .tab-btn.active {
+            color: var(--signal);
+            border-bottom-color: var(--signal);
+            background: var(--signal-dim);
+        }
+        .tab-pill {
+            font-size: 9.5px;
+            padding: 1px 5px;
+            border-radius: 10px;
+            background: var(--panel-2);
+            color: var(--text-dim);
+            border: 1px solid var(--line);
+        }
+        .tab-btn.active .tab-pill {
+            background: var(--signal-dim);
+            color: var(--signal);
+            border-color: var(--signal);
+        }
+
+        /* Filter Controls Accordion / Panel */
+        .filter-section {
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--line);
+            background: var(--subpanel-bg);
+            transition: background-color .2s ease;
+        }
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        .panel-label {
+            font-family: var(--mono);
+            font-size: 9.5px;
+            font-weight: 600;
+            letter-spacing: 1.8px;
+            text-transform: uppercase;
+            color: var(--text-faint);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .panel-label::before {
+            content: ''; width: 5px; height: 5px; background: var(--signal); opacity: 0.8;
+        }
+
+        /* Region filter chips */
+        .regions-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
         .region-chip {
-            display: inline-flex; align-items: center; gap: 6px;
-            padding: 4px 9px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3.5px 8px;
             border: 1px solid var(--line);
             border-radius: 3px;
-            font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.4px;
-            color: var(--text-dim); background: transparent;
-            cursor: pointer; user-select: none;
-            transition: border-color .15s, color .15s, background .15s;
+            font-family: var(--mono);
+            font-size: 10px;
+            letter-spacing: 0.3px;
+            color: var(--text-dim);
+            background: transparent;
+            cursor: pointer;
+            user-select: none;
+            transition: all .15s ease;
         }
-        .region-chip:hover { border-color: var(--line-strong); color: var(--text); }
+        .region-chip:hover {
+            border-color: var(--line-strong);
+            color: var(--text-highlight);
+            background: var(--panel-2);
+        }
         .region-chip.active {
             border-color: var(--signal);
             color: var(--signal);
             background: var(--signal-dim);
-            box-shadow: 0 0 10px rgba(63,224,168,0.12);
+            box-shadow: 0 0 10px var(--line-glow);
         }
-        .region-chip .n { opacity: 0.55; }
+        .region-chip .n { opacity: 0.6; font-size: 9px; }
 
-        /* Heat legend */
-        .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; }
-        .legend-item { display: flex; align-items: center; gap: 5px; font-family: var(--mono); font-size: 10px; color: var(--text-faint); }
-        .legend-dot { width: 6px; height: 6px; border-radius: 50%; }
+        /* Density filter buttons */
+        .density-bar {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 8px;
+        }
+        .density-chip {
+            flex: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 3px 4px;
+            background: var(--panel-2);
+            border: 1px solid var(--line);
+            border-radius: 3px;
+            font-family: var(--mono);
+            font-size: 9.5px;
+            color: var(--text-dim);
+            cursor: pointer;
+            transition: all .15s ease;
+            user-select: none;
+        }
+        .density-chip:hover {
+            border-color: var(--line-strong);
+            color: var(--text);
+        }
+        .density-chip.active {
+            border-color: var(--signal);
+            background: var(--signal-dim);
+            color: var(--signal);
+        }
+        .density-dot {
+            width: 6px; height: 6px; border-radius: 50%;
+        }
 
-        /* City list */
+        /* Sorting Bar */
+        .sort-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 6px 14px;
+            background: var(--subpanel-bg);
+            border-bottom: 1px solid var(--line);
+            font-family: var(--mono);
+            font-size: 10px;
+            color: var(--text-faint);
+            transition: background-color .2s ease;
+        }
+        .sort-select {
+            background: transparent;
+            border: none;
+            color: var(--signal);
+            font-family: var(--mono);
+            font-size: 10px;
+            cursor: pointer;
+            outline: none;
+            text-transform: uppercase;
+        }
+        .sort-select option {
+            background: var(--panel-2);
+            color: var(--text);
+        }
+
+        /* Results List Section */
+        .list-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 6px 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        /* City Card */
         .city-card {
             display: grid;
             grid-template-columns: 24px 1fr auto;
-            grid-template-areas: "rank main count" ". initials initials";
-            gap: 3px 10px;
-            padding: 11px 10px;
-            border: 1px solid transparent;
-            border-radius: 4px;
+            grid-template-areas: 
+                "rank main count" 
+                ". tags tags";
+            gap: 2px 8px;
+            padding: 9px 10px;
+            border: 1px solid var(--line);
+            border-radius: 5px;
             cursor: pointer;
-            transition: background .15s, border-color .15s;
+            transition: all .15s ease;
+            background: var(--card-bg);
         }
-        .city-card:hover { background: var(--panel-2); border-color: var(--line); }
+        .city-card:hover {
+            background: var(--panel-2);
+            border-color: var(--line-strong);
+            transform: translateX(2px);
+        }
+        .city-card.active-target {
+            background: var(--signal-dim);
+            border-color: var(--signal);
+            box-shadow: 0 0 12px var(--line-glow);
+        }
         .co-rank {
             grid-area: rank;
-            font-family: var(--mono); font-size: 11px; color: var(--text-faint);
-            padding-top: 2px;
+            font-family: var(--mono);
+            font-size: 10.5px;
+            color: var(--text-faint);
+            padding-top: 1px;
         }
+        .city-card.active-target .co-rank { color: var(--signal); font-weight: 700; }
         .co-main { grid-area: main; min-width: 0; }
         .co-name {
-            font-size: 13px; font-weight: 500; color: var(--text);
-            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            letter-spacing: 0.2px;
         }
-        .co-country { font-family: var(--mono); font-size: 10px; color: var(--text-faint); margin-top: 1px; }
+        .co-country {
+            font-family: var(--mono);
+            font-size: 10px;
+            color: var(--text-dim);
+            margin-top: 1px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
         .co-count {
             grid-area: count;
-            font-family: var(--mono); font-size: 11px; font-weight: 600;
-            padding: 1px 6px; border: 1px solid; border-radius: 3px;
+            font-family: var(--mono);
+            font-size: 11px;
+            font-weight: 700;
+            padding: 1px 7px;
+            border: 1px solid;
+            border-radius: 3px;
             align-self: start;
         }
-        .co-initials { grid-area: initials; display: flex; align-items: center; margin-top: 3px; }
+        .co-tags {
+            grid-area: tags;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin-top: 4px;
+        }
         .co-initial {
-            width: 18px; height: 18px; margin-right: 3px;
-            border-radius: 3px; border: 1px solid var(--line-strong);
-            background: rgba(63,224,168,0.05);
+            width: 17px; height: 17px;
+            border-radius: 3px;
+            border: 1px solid var(--line-strong);
+            background: var(--signal-dim);
             color: var(--signal);
-            font-family: var(--mono); font-size: 9px;
+            font-family: var(--mono);
+            font-size: 9px;
+            font-weight: 600;
             display: inline-grid; place-items: center;
         }
-        .co-extra { font-family: var(--mono); font-size: 9px; color: var(--text-faint); margin-left: 2px; }
+        .co-extra {
+            font-family: var(--mono);
+            font-size: 9px;
+            color: var(--text-faint);
+            margin-left: 2px;
+        }
 
-        /* ---------- Map ---------- */
-        .map-wrap { position: relative; flex: 1; min-width: 0; }
-        #map { position: absolute; inset: 0; background: var(--void); }
+        /* Company Card (In Companies View) */
+        .company-item-card {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            padding: 9px 10px;
+            background: var(--card-bg);
+            border: 1px solid var(--line);
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all .15s ease;
+        }
+        .company-item-card:hover {
+            background: var(--panel-2);
+            border-color: var(--line-strong);
+            transform: translateX(2px);
+        }
+        .company-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .company-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-highlight);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .company-link-btn {
+            color: var(--text-faint);
+            font-size: 11px;
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 4px;
+            border-radius: 3px;
+            transition: color .15s;
+        }
+        .company-link-btn:hover { color: var(--signal); }
+        .company-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-family: var(--mono);
+            font-size: 10px;
+            color: var(--text-dim);
+        }
+        .company-hub-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            color: var(--cyan);
+        }
+        .company-domain {
+            color: var(--text-faint);
+            font-size: 9px;
+        }
 
-        .leaflet-container { background: var(--void) !important; font-family: var(--sans); }
+        /* Empty State */
+        .empty-state {
+            padding: 30px 20px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-faint);
+            font-family: var(--mono);
+            font-size: 11px;
+        }
+        .empty-state svg {
+            width: 32px; height: 32px; stroke: var(--text-faint); fill: none; stroke-width: 1.5; margin-bottom: 4px;
+        }
+
+        mark.highlight {
+            background: var(--signal-dim);
+            color: var(--signal);
+            font-weight: 600;
+            padding: 0 2px;
+            border-radius: 2px;
+        }
+
+        /* ---------- Map Canvas & Overlays ---------- */
+        .map-wrap {
+            position: relative;
+            flex: 1;
+            min-width: 0;
+            height: 100%;
+        }
+        #map {
+            position: absolute;
+            inset: 0;
+            background: var(--void);
+        }
+
+        .leaflet-container {
+            background: var(--void) !important;
+            font-family: var(--sans);
+        }
+        /* OpenStreetMap inverted mode filter (100% key-free) */
         .atlas-basemap {
             filter: invert(1) hue-rotate(180deg) saturate(0.3) brightness(0.75);
         }
-        .leaflet-control-zoom { border: 1px solid var(--line) !important; border-radius: 3px !important; }
-        .leaflet-control-zoom a {
-            background: var(--panel) !important; color: var(--text-dim) !important;
-            border-color: var(--line) !important;
-            width: 28px !important; height: 28px !important; line-height: 28px !important;
-            font-family: var(--mono);
-        }
-        .leaflet-control-zoom a:hover { background: var(--panel-2) !important; color: var(--signal) !important; }
+        .leaflet-control-zoom { display: none !important; }
         .leaflet-control-attribution {
-            background: rgba(4,6,11,0.7) !important; color: var(--text-faint) !important;
-            font-family: var(--mono); font-size: 9px !important;
+            background: var(--panel-glass) !important;
+            color: var(--text-faint) !important;
+            font-family: var(--mono);
+            font-size: 9px !important;
+            backdrop-filter: blur(4px);
+            border: 1px solid var(--line);
+            border-radius: 3px;
+            margin: 0 6px 6px 0 !important;
         }
         .leaflet-control-attribution a { color: var(--text-dim) !important; }
 
-        /* HUD overlays */
+        /* Map HUD Overlays */
         .map-fx {
-            position: absolute; inset: 0; pointer-events: none; z-index: 900;
+            position: absolute; inset: 0; pointer-events: none; z-index: 800;
             background:
-                radial-gradient(ellipse at 50% 42%, rgba(63,224,168,0.05), transparent 60%),
-                radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.55) 100%);
+                radial-gradient(ellipse at 50% 45%, rgba(13, 148, 136, 0.02), transparent 65%),
+                radial-gradient(ellipse at center, transparent 65%, rgba(241, 245, 249, 0.35) 100%);
+            transition: background .25s ease;
         }
-        .hud-corner { position: absolute; width: 20px; height: 20px; z-index: 1000; pointer-events: none; opacity: 0.55; }
-        .hud-corner.tl { top: 10px; left: 10px; border-top: 1px solid var(--signal); border-left: 1px solid var(--signal); }
-        .hud-corner.tr { top: 10px; right: 10px; border-top: 1px solid var(--signal); border-right: 1px solid var(--signal); }
-        .hud-corner.bl { bottom: 10px; left: 10px; border-bottom: 1px solid var(--signal); border-left: 1px solid var(--signal); }
-        .hud-corner.br { bottom: 10px; right: 10px; border-bottom: 1px solid var(--signal); border-right: 1px solid var(--signal); }
-
-        .coord {
-            position: absolute; left: 16px; bottom: 12px; z-index: 1000; pointer-events: none;
-            font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.6px; color: var(--signal);
-            opacity: 0.85;
+        [data-theme="dark"] .map-fx {
+            background:
+                radial-gradient(ellipse at 50% 45%, rgba(0, 243, 166, 0.04), transparent 65%),
+                radial-gradient(ellipse at center, transparent 55%, rgba(3, 6, 12, 0.65) 100%);
         }
-        .coord .lbl { color: var(--text-faint); }
+        .hud-corner {
+            position: absolute; width: 22px; height: 22px; z-index: 850; pointer-events: none; opacity: 0.6;
+        }
+        .hud-corner.tl { top: 12px; left: 12px; border-top: 1.5px solid var(--signal); border-left: 1.5px solid var(--signal); }
+        .hud-corner.tr { top: 12px; right: 12px; border-top: 1.5px solid var(--signal); border-right: 1.5px solid var(--signal); }
+        .hud-corner.bl { bottom: 12px; left: 12px; border-bottom: 1.5px solid var(--signal); border-left: 1.5px solid var(--signal); }
+        .hud-corner.br { bottom: 12px; right: 12px; border-bottom: 1.5px solid var(--signal); border-right: 1.5px solid var(--signal); }
 
+        /* Coordinate HUD in bottom-left */
+        .coord-hud {
+            position: absolute;
+            left: 20px;
+            bottom: 16px;
+            z-index: 860;
+            pointer-events: none;
+            font-family: var(--mono);
+            font-size: 10px;
+            letter-spacing: 0.8px;
+            color: var(--signal);
+            background: var(--panel-glass);
+            padding: 4px 10px;
+            border: 1px solid var(--line);
+            border-radius: 3px;
+            backdrop-filter: blur(6px);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+        .coord-hud .tag {
+            color: var(--text-faint);
+            font-weight: 600;
+        }
+
+        /* Mouse tracking Crosshair */
         .crosshair {
-            position: absolute; left: 0; top: 0; z-index: 1000; pointer-events: none;
-            opacity: 0; transition: opacity .12s;
+            position: absolute; left: 0; top: 0; z-index: 870; pointer-events: none;
+            opacity: 0; transition: opacity .15s;
         }
         .crosshair::before, .crosshair::after {
-            content: ''; position: absolute; background: var(--signal); opacity: 0.5;
+            content: ''; position: absolute; background: var(--signal); opacity: 0.45;
         }
-        .crosshair::before { width: 1px; height: 26px; left: -0.5px; top: -13px; }
-        .crosshair::after { width: 26px; height: 1px; top: -0.5px; left: -13px; }
+        .crosshair::before { width: 1px; height: 30px; left: -0.5px; top: -15px; }
+        .crosshair::after { width: 30px; height: 1px; top: -0.5px; left: -15px; }
 
-        /* ---------- Popup ---------- */
-        .leaflet-popup-content-wrapper {
+        /* Map floating cyber controls (right-side) */
+        .map-controls {
+            position: absolute;
+            right: 16px;
+            bottom: 24px;
+            z-index: 860;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .map-ctrl-btn {
+            width: 32px; height: 32px;
+            background: var(--panel-glass);
+            border: 1px solid var(--line);
+            border-radius: 4px;
+            color: var(--text-dim);
+            display: grid;
+            place-items: center;
+            cursor: pointer;
+            backdrop-filter: blur(8px);
+            transition: all .15s ease;
+        }
+        .map-ctrl-btn:hover {
             background: var(--panel-2);
+            border-color: var(--signal);
+            color: var(--signal);
+            box-shadow: 0 0 10px rgba(0, 243, 166, 0.2);
+        }
+        .map-ctrl-btn svg {
+            width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2;
+        }
+
+        /* Floating Basemap Selector */
+        .basemap-switch-panel {
+            position: absolute;
+            top: 14px;
+            right: 16px;
+            z-index: 860;
+            background: var(--panel-glass);
+            border: 1px solid var(--line);
+            border-radius: 4px;
+            padding: 4px;
+            display: flex;
+            gap: 4px;
+            backdrop-filter: blur(8px);
+        }
+        .basemap-opt {
+            padding: 4px 8px;
+            border-radius: 3px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text-faint);
+            font-family: var(--mono);
+            font-size: 10px;
+            letter-spacing: 0.6px;
+            cursor: pointer;
+            transition: all .15s ease;
+        }
+        .basemap-opt:hover { color: var(--text); }
+        .basemap-opt.active {
+            background: var(--panel-2);
+            border-color: var(--signal);
+            color: var(--signal);
+        }
+
+        /* Leaflet Popups */
+        .leaflet-popup-content-wrapper {
+            background: var(--panel);
             color: var(--text);
             border: 1px solid var(--line-strong);
-            border-radius: 5px;
-            box-shadow: 0 18px 50px rgba(0,0,0,0.6), 0 0 0 1px rgba(63,224,168,0.08);
+            border-radius: 6px;
+            box-shadow: var(--popup-shadow);
         }
         .leaflet-popup-content { margin: 0; }
-        .leaflet-popup-tip { background: var(--panel-2); border: 1px solid var(--line-strong); }
-        .leaflet-popup-close-button { color: var(--text-faint) !important; font-family: var(--mono); }
+        .leaflet-popup-tip { background: var(--panel); border: 1px solid var(--line-strong); }
+        .leaflet-popup-close-button { color: var(--text-faint) !important; font-family: var(--mono); top: 8px !important; right: 8px !important; }
 
-        .pop { min-width: 260px; max-width: 320px; padding: 14px 15px; }
+        .pop { min-width: 270px; max-width: 320px; padding: 14px 15px; }
         .pop-head { display: flex; align-items: center; gap: 8px; padding-bottom: 9px; border-bottom: 1px solid var(--line); }
         .pop-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
-        .pop-title { font-family: var(--display); font-weight: 600; font-size: 15px; color: #eef3f9; }
+        .pop-title { font-family: var(--display); font-weight: 700; font-size: 15px; color: var(--text-highlight); }
         .pop-count {
-            margin-left: auto; font-family: var(--mono); font-size: 11px; font-weight: 600;
+            margin-left: auto; font-family: var(--mono); font-size: 11px; font-weight: 700;
             padding: 1px 7px; border: 1px solid; border-radius: 3px;
         }
         .pop-meta { font-family: var(--mono); font-size: 10px; color: var(--text-faint); margin: 8px 0 10px; letter-spacing: 0.4px; }
-        .pop-list { display: flex; flex-direction: column; max-height: 280px; overflow-y: auto; padding-right: 3px; }
+        .pop-list { display: flex; flex-direction: column; max-height: 220px; overflow-y: auto; padding-right: 3px; gap: 2px; }
         .pop-row {
-            display: flex; align-items: center; gap: 9px;
-            padding: 6px 7px; border-radius: 4px;
+            display: flex; align-items: center; gap: 8px;
+            padding: 5px 7px; border-radius: 4px;
             color: var(--text); transition: background .12s;
         }
-        .pop-row:hover { background: rgba(63,224,168,0.06); }
-        .pop-idx { font-family: var(--mono); font-size: 10px; color: var(--text-faint); flex-shrink: 0; }
-        .pop-name { font-size: 12.5px; line-height: 1.3; flex: 1; }
-        .pop-arrow { color: var(--text-faint); font-size: 12px; flex-shrink: 0; }
+        .pop-row:hover { background: var(--signal-dim); color: var(--text-highlight); }
+        .pop-idx { font-family: var(--mono); font-size: 9.5px; color: var(--text-faint); flex-shrink: 0; }
+        .pop-name { font-size: 12px; line-height: 1.3; flex: 1; }
+        .pop-arrow { color: var(--text-faint); font-size: 11px; flex-shrink: 0; }
+        .pop-footer-btn {
+            display: block; width: 100%; margin-top: 10px; padding: 6px 0;
+            background: var(--panel-3); border: 1px solid var(--line); border-radius: 4px;
+            color: var(--signal); text-align: center; font-family: var(--mono); font-size: 10px;
+            letter-spacing: 0.6px; cursor: pointer; text-transform: uppercase;
+        }
+        .pop-footer-btn:hover { background: var(--signal-dim); border-color: var(--signal); }
 
-        /* ---------- Motion ---------- */
-        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+        /* ---------- Target Dossier (Side Drawer / Inspector) ---------- */
+        .target-drawer {
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            width: var(--drawer-width);
+            background: var(--panel-glass);
+            border-left: 1px solid var(--line-strong);
+            z-index: 920;
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--drawer-shadow);
+            backdrop-filter: blur(16px);
+            transform: translateX(100%);
+            transition: transform .28s cubic-bezier(0.16, 1, 0.3, 1), background-color .2s ease;
+        }
+        .target-drawer.open {
+            transform: translateX(0);
+        }
+        .drawer-header {
+            padding: 14px 18px;
+            background: var(--subpanel-bg);
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: background-color .2s ease;
+        }
+        .drawer-title-wrap { display: flex; flex-direction: column; }
+        .drawer-sub {
+            font-family: var(--mono);
+            font-size: 9px;
+            color: var(--signal);
+            letter-spacing: 1.6px;
+            text-transform: uppercase;
+        }
+        .drawer-title {
+            font-family: var(--display);
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text-highlight);
+            margin-top: 1px;
+        }
+        .drawer-close {
+            width: 28px; height: 28px;
+            background: var(--panel-2);
+            border: 1px solid var(--line);
+            border-radius: 4px;
+            color: var(--text-dim);
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+            transition: all .15s ease;
+        }
+        .drawer-close:hover { color: var(--rose); border-color: var(--rose); }
 
-        @media (prefers-reduced-motion: reduce) {
-            .live-dot { animation: none; }
+        .drawer-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
         }
 
-        /* ---------- Responsive ---------- */
-        @media (max-width: 820px) {
+        /* Dossier telemetry spec box */
+        .dossier-spec-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            background: var(--panel-2);
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            padding: 10px;
+        }
+        .spec-box { display: flex; flex-direction: column; gap: 2px; }
+        .spec-label {
+            font-family: var(--mono); font-size: 9px; color: var(--text-faint); letter-spacing: 0.8px; text-transform: uppercase;
+        }
+        .spec-val {
+            font-family: var(--mono); font-size: 11.5px; font-weight: 600; color: var(--text);
+            display: flex; align-items: center; gap: 4px;
+        }
+        .spec-val.accent { color: var(--signal); }
+
+        .dossier-company-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .dossier-company-card {
+            padding: 10px 12px;
+            background: var(--panel-2);
+            border: 1px solid var(--line);
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            transition: all .15s ease;
+        }
+        .dossier-company-card:hover {
+            border-color: var(--line-strong);
+            background: var(--panel-3);
+        }
+        .dossier-co-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+        .dossier-co-num {
+            font-family: var(--mono); font-size: 10px; color: var(--text-faint); width: 18px;
+        }
+        .dossier-co-name {
+            font-size: 13px; font-weight: 600; color: var(--text-highlight);
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .dossier-co-domain {
+            font-family: var(--mono); font-size: 10px; color: var(--text-faint); margin-top: 2px;
+        }
+        .dossier-actions {
+            display: flex;
+            gap: 6px;
+        }
+        .dossier-action-btn {
+            padding: 4px 8px;
+            background: var(--panel-2);
+            border: 1px solid var(--line);
+            border-radius: 4px;
+            color: var(--text-dim);
+            font-family: var(--mono);
+            font-size: 10px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: all .15s ease;
+        }
+        .dossier-action-btn:hover {
+            border-color: var(--signal);
+            color: var(--signal);
+        }
+
+        .drawer-footer {
+            padding: 12px 18px;
+            border-top: 1px solid var(--line);
+            background: var(--subpanel-bg);
+            display: flex;
+            gap: 8px;
+            transition: background-color .2s ease;
+        }
+        .drawer-footer-btn {
+            flex: 1;
+            padding: 8px 10px;
+            border-radius: 4px;
+            font-family: var(--mono);
+            font-size: 11px;
+            letter-spacing: 0.6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all .15s ease;
+        }
+        .drawer-footer-btn.primary {
+            background: var(--signal-dim);
+            border: 1px solid var(--signal);
+            color: var(--signal);
+        }
+        .drawer-footer-btn.primary:hover {
+            background: var(--signal-dim);
+            box-shadow: 0 0 10px var(--line-glow);
+        }
+        .drawer-footer-btn.secondary {
+            background: var(--panel-2);
+            border: 1px solid var(--line);
+            color: var(--text-dim);
+        }
+        .drawer-footer-btn.secondary:hover {
+            color: var(--text);
+            border-color: var(--line-strong);
+        }
+
+        /* ---------- Global Intel / Analytics Modal ---------- */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(10px);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            opacity: 0;
+            transition: opacity .2s ease, background-color .2s ease;
+        }
+        [data-theme="dark"] .modal-backdrop {
+            background: rgba(3, 6, 12, 0.85);
+        }
+        .modal-backdrop.open {
+            display: flex;
+            opacity: 1;
+        }
+        .intel-modal {
+            width: 100%;
+            max-width: 680px;
+            max-height: 85vh;
+            background: var(--panel);
+            border: 1px solid var(--line-strong);
+            border-radius: 8px;
+            box-shadow: var(--shadow-hud);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: background-color .2s ease;
+        }
+        .intel-header {
+            padding: 16px 20px;
+            background: var(--panel-2);
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: background-color .2s ease;
+        }
+        .intel-title {
+            font-family: var(--display);
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: var(--text-highlight);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .intel-body {
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .stats-kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+        .kpi-card {
+            background: var(--panel-2);
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            padding: 12px 10px;
+            text-align: center;
+            transition: background-color .2s ease;
+        }
+        .kpi-num {
+            font-family: var(--display);
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--signal);
+        }
+        .kpi-label {
+            font-family: var(--mono);
+            font-size: 9.5px;
+            letter-spacing: 0.8px;
+            color: var(--text-faint);
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+        .chart-section-title {
+            font-family: var(--mono);
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 1.2px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .chart-section-title::before {
+            content: ''; width: 6px; height: 6px; background: var(--signal);
+        }
+        .bars-container {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .bar-row {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        .bar-label-wrap {
+            display: flex;
+            justify-content: space-between;
+            font-family: var(--mono);
+            font-size: 10.5px;
+            color: var(--text);
+        }
+        .bar-track {
+            height: 7px;
+            background: rgba(148, 172, 205, 0.15);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .bar-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 1s ease-out;
+        }
+
+        /* Toast notifications */
+        .toast-container {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 3000;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: none;
+        }
+        .toast {
+            background: var(--panel);
+            border: 1px solid var(--signal);
+            box-shadow: var(--toast-shadow);
+            padding: 10px 14px;
+            border-radius: 5px;
+            color: var(--text-highlight);
+            font-family: var(--mono);
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            animation: toast-in .2s ease-out;
+            pointer-events: auto;
+        }
+        .toast-prefix {
+            color: var(--signal);
+            font-weight: 700;
+        }
+        @keyframes toast-in {
+            from { transform: translateY(10px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* Mobile Bar */
+        .mobile-nav-bar {
+            display: none;
+            background: var(--panel);
+            border-top: 1px solid var(--line);
+            padding: 8px;
+            gap: 6px;
+            z-index: 1100;
+        }
+        .mobile-nav-btn {
+            flex: 1;
+            padding: 8px;
+            background: var(--panel-2);
+            border: 1px solid var(--line);
+            border-radius: 4px;
+            color: var(--text-dim);
+            font-family: var(--mono);
+            font-size: 11px;
+            text-align: center;
+        }
+        .mobile-nav-btn.active {
+            background: var(--signal-dim);
+            border-color: var(--signal);
+            color: var(--signal);
+        }
+
+        /* Motion keyframes */
+        @keyframes radar-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+        @keyframes colon-flash { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+
+        @media (prefers-reduced-motion: reduce) {
+            .telemetry-pulse, .radar-pulse-ring, .colon { animation: none; }
+        }
+
+        /* ---------- Responsive Media Queries ---------- */
+        @media (max-width: 860px) {
             body { overflow: auto; }
-            main { flex-direction: column; height: auto; }
-            aside { width: 100%; max-height: 42vh; border-right: none; border-bottom: 1px solid var(--line); }
-            .map-wrap { height: 58vh; }
-            .status { gap: 12px; }
-            .clock, .readout:not(.keep) { display: none; }
+            header { padding: 8px 12px; }
+            .telemetry-item:not(.keep-mobile) { display: none; }
+            .clock-readout { display: none; }
+            .logo-sub { display: none; }
+            .header-actions { overflow-x: auto; max-width: 55vw; scrollbar-width: none; }
+            .header-actions::-webkit-scrollbar { display: none; }
+            
+            main {
+                flex-direction: column;
+                height: calc(100vh - 51px - 48px);
+            }
+            aside {
+                width: 100%;
+                height: 100%;
+                border-right: none;
+                display: none;
+            }
+            aside.mobile-active {
+                display: flex;
+            }
+            .map-wrap {
+                height: 100%;
+                display: none;
+            }
+            .map-wrap.mobile-active {
+                display: block;
+            }
+            .mobile-nav-bar {
+                display: flex;
+            }
+            .target-drawer {
+                width: 100%;
+                max-height: 80vh;
+                top: auto;
+                border-left: none;
+                border-top: 1px solid var(--line-strong);
+                border-radius: 12px 12px 0 0;
+                transform: translateY(100%);
+            }
+            .target-drawer.open {
+                transform: translateY(0);
+            }
+            .stats-kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .basemap-switch-panel {
+                top: auto;
+                bottom: 60px;
+            }
+        }
+
+        /* Autopilot Bar & Telemetry Tracker */
+        .autopilot-bar-wrap {
+            position: relative;
+            z-index: 990;
+            background: var(--panel);
+            border-bottom: 1px solid var(--amber);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 4px 18px;
+            font-family: var(--mono);
+            font-size: 10px;
+            color: var(--amber);
+            box-shadow: 0 4px 15px var(--amber-dim);
+            transition: background-color .2s ease;
+        }
+        .autopilot-status-chip {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            letter-spacing: 1.2px;
+        }
+        .pulse-beacon {
+            width: 7px; height: 7px; border-radius: 50%;
+            background: var(--amber);
+            box-shadow: 0 0 10px var(--amber);
+            animation: radar-blink 1.2s infinite;
+        }
+        .autopilot-progress-track {
+            flex: 1;
+            max-width: 300px;
+            height: 4px;
+            background: rgba(255, 184, 48, 0.15);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-left: 16px;
+        }
+        .autopilot-progress-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--amber);
+            box-shadow: 0 0 8px var(--amber);
+        }
+        .hud-btn.active-gold {
+            border-color: var(--amber) !important;
+            color: var(--amber) !important;
+            background: var(--amber-dim) !important;
+            box-shadow: 0 0 12px rgba(255, 184, 48, 0.25);
+        }
+        .corridor-arc {
+            stroke-dasharray: 6, 6;
+            animation: arc-flow 30s linear infinite;
+        }
+        @keyframes arc-flow {
+            to { stroke-dashoffset: -1000; }
         }
     </style>
 </head>
 <body>
+    <div class="scanlines"></div>
 
+    <!-- Header Navigation & Telemetry -->
     <header>
-        <div class="logo">
-            <div class="logo-mark">R</div>
-            <div>
-                <div class="logo-title">World Robotics Company Atlas</div>
-                <div class="logo-sub">Global monitoring · 2025 Q1</div>
+        <div class="logo-wrap" onclick="resetToWorldView()" title="Click to reset global perspective">
+            <div class="logo-glyph">
+                <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <path d="M12 3v18M3 12h18"></path>
+                    <circle cx="12" cy="12" r="4"></circle>
+                </svg>
+            </div>
+            <div class="logo-text">
+                <div class="logo-title">
+                    World Robotics Atlas
+                    <span class="logo-badge">HUD v2.5</span>
+                </div>
+                <div class="logo-sub">Global Intelligence & Telemetry · 2025 Q1</div>
             </div>
         </div>
-        <div class="status">
-            <span class="live"><span class="live-dot"></span>Online</span>
-            <span class="readout keep">Cities <b id="city-count">0</b></span>
-            <span class="readout keep">Companies <b id="total-count">0</b></span>
-            <span class="clock" id="clock">--:--:-- UTC</span>
+
+        <div class="telemetry-bar">
+            <span class="telemetry-live"><span class="telemetry-pulse"></span>Online</span>
+            <span class="telemetry-item keep-mobile">Hubs <b id="stat-cities">0</b></span>
+            <span class="telemetry-item keep-mobile">Entities <b id="stat-companies">0</b></span>
+            <span class="telemetry-item">Regions <b id="stat-regions">5</b></span>
+            <span class="clock-readout" id="hud-clock">00<span class="colon">:</span>00<span class="colon">:</span>00 UTC</span>
+        </div>
+
+        <div class="header-actions">
+            <button class="hud-btn" id="btn-autopilot" onclick="toggleAutopilot()" title="Toggle Autonomous Global Surveillance Tour (Space / A)">
+                <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                <span id="autopilot-btn-label">Auto Tour</span>
+            </button>
+            <button class="hud-btn" id="btn-theme" onclick="toggleTheme()" title="Switch Light / Dark Theme (Shortcut: T)">
+                <svg id="theme-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+                <span id="theme-label">Theme: Light</span>
+            </button>
+            <button class="hud-btn" id="btn-sfx" onclick="toggleSfx()" title="Toggle Synthesized Sci-Fi Telemetry Audio">
+                <svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+                <span id="sfx-label">SFX: Off</span>
+            </button>
+            <button class="hud-btn" id="btn-export" onclick="exportData('csv')" title="Export Full Database to CSV Spreadsheet">
+                <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                Export
+            </button>
+            <button class="hud-btn" id="btn-intel" onclick="toggleIntelModal(true)" title="View Global Robotics Intelligence Summary">
+                <svg viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"></path></svg>
+                Intel
+            </button>
+            <button class="hud-btn" id="btn-random" onclick="jumpToRandomHub()" title="Target Random Robotics Hub">
+                <svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"></path></svg>
+                Random
+            </button>
+            <button class="hud-btn" id="btn-share" onclick="copyShareLink()" title="Copy Link to Current View">
+                <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                Share
+            </button>
+            <button class="hud-btn" id="btn-fullscreen" onclick="toggleFullscreen()" title="Toggle Fullscreen Mode">
+                <svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path></svg>
+            </button>
         </div>
     </header>
 
+    <!-- Autopilot Live Surveillance HUD Bar -->
+    <div class="autopilot-bar-wrap" id="autopilot-tracker" style="display:none;">
+        <div class="autopilot-status-chip">
+            <span class="pulse-beacon"></span>
+            <span>AUTOPILOT TOUR ACTIVE // LOCKING: <b id="autopilot-target-name">SCANNING...</b></span>
+        </div>
+        <div class="autopilot-progress-track">
+            <div class="autopilot-progress-fill" id="autopilot-progress-bar"></div>
+        </div>
+        <div style="cursor:pointer; padding:2px 8px; border:1px solid var(--amber); border-radius:3px;" onclick="stopAutopilot()" title="Pause Autonomous Tour">
+            PAUSE [✕]
+        </div>
+    </div>
+
+    <!-- Main Workspace -->
     <main>
-        <aside>
-            <div class="panel-section">
-                <div class="panel-label">Regions</div>
-                <div class="regions" id="region-filters"></div>
-            </div>
-            <div class="panel-section">
-                <div class="panel-label">Density</div>
-                <div class="legend" id="legend">
-                    <span class="legend-item"><span class="legend-dot" style="background:var(--rose)"></span>10+</span>
-                    <span class="legend-item"><span class="legend-dot" style="background:var(--amber)"></span>5–9</span>
-                    <span class="legend-item"><span class="legend-dot" style="background:var(--cyan)"></span>3–4</span>
-                    <span class="legend-item"><span class="legend-dot" style="background:var(--slate)"></span>1–2</span>
+        <!-- Sidebar Navigation / Directory -->
+        <aside id="sidebar-panel">
+            <!-- Search Omnibox -->
+            <div class="search-container">
+                <div class="search-wrap">
+                    <svg class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path></svg>
+                    <input type="text" id="omni-search" class="search-input" placeholder="Search companies, hubs, countries... [/]" autocomplete="off" spellcheck="false">
+                    <span class="search-shortcut" id="search-tag">/</span>
+                    <button class="search-clear" id="search-clear-btn" onclick="clearSearch()">✕</button>
                 </div>
             </div>
-            <div class="panel-section grow">
-                <div class="panel-label" style="margin-bottom:8px">City index</div>
-                <div id="city-list"></div>
+
+            <!-- Tab Switcher (Hubs / Companies) -->
+            <div class="tab-bar">
+                <button class="tab-btn active" id="tab-hubs" onclick="switchViewTab('hubs')">
+                    Hubs <span class="tab-pill" id="tab-hubs-count">58</span>
+                </button>
+                <button class="tab-btn" id="tab-companies" onclick="switchViewTab('companies')">
+                    Companies <span class="tab-pill" id="tab-companies-count">186</span>
+                </button>
+            </div>
+
+            <!-- Hub Controls & Filters -->
+            <div id="hubs-controls">
+                <div class="filter-section">
+                    <div class="section-header">
+                        <div class="panel-label">Region Filter</div>
+                    </div>
+                    <div class="regions-grid" id="region-filters"></div>
+
+                    <div class="density-bar">
+                        <div class="density-chip active" id="filter-dens-all" onclick="setDensityFilter('all')">
+                            All
+                        </div>
+                        <div class="density-chip" id="filter-dens-10" onclick="setDensityFilter('10+')">
+                            <span class="density-dot" style="background:var(--rose)"></span>10+
+                        </div>
+                        <div class="density-chip" id="filter-dens-5" onclick="setDensityFilter('5-9')">
+                            <span class="density-dot" style="background:var(--amber)"></span>5–9
+                        </div>
+                        <div class="density-chip" id="filter-dens-3" onclick="setDensityFilter('3-4')">
+                            <span class="density-dot" style="background:var(--cyan)"></span>3–4
+                        </div>
+                        <div class="density-chip" id="filter-dens-1" onclick="setDensityFilter('1-2')">
+                            <span class="density-dot" style="background:var(--slate)"></span>1–2
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sort-bar">
+                    <span id="results-count-label">58 HUBS IDENTIFIED</span>
+                    <div>
+                        SORT: 
+                        <select class="sort-select" id="hub-sort-select" onchange="onSortChange()">
+                            <option value="density-desc">Density (High-Low)</option>
+                            <option value="city-asc">Hub Name (A-Z)</option>
+                            <option value="country-asc">Country (A-Z)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Companies Controls -->
+            <div id="companies-controls" style="display:none;">
+                <div class="sort-bar">
+                    <span id="companies-count-label">186 COMPANIES REGISTERED</span>
+                    <div>
+                        SORT: 
+                        <select class="sort-select" id="company-sort-select" onchange="onCompanySortChange()">
+                            <option value="name-asc">Name (A-Z)</option>
+                            <option value="city-asc">City (A-Z)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- List of Results -->
+            <div class="list-container" id="cards-container">
+                <!-- Dynamically populated -->
             </div>
         </aside>
 
-        <section class="map-wrap">
+        <!-- Map Section -->
+        <section class="map-wrap mobile-active" id="map-wrap">
             <div id="map"></div>
             <div class="map-fx"></div>
+
+            <!-- HUD Corners -->
             <div class="hud-corner tl"></div>
             <div class="hud-corner tr"></div>
             <div class="hud-corner bl"></div>
             <div class="hud-corner br"></div>
+
+            <!-- Live Mouse Crosshair -->
             <div class="crosshair" id="crosshair"></div>
-            <div class="coord" id="coord"><span class="lbl">SCAN</span> LAT --.---- · LNG --.----</div>
+
+            <!-- Coordinates Tracker -->
+            <div class="coord-hud" id="coord-hud">
+                <span class="tag">SURVEILLANCE</span>
+                <span id="coord-val">LAT 25.0000° N · LNG 20.0000° E</span>
+            </div>
+
+            <!-- Basemap Selector Overlay (Key-Free) -->
+            <div class="basemap-switch-panel">
+                <button class="basemap-opt active" id="bm-streets" onclick="setBasemap('streets')">Standard</button>
+                <button class="basemap-opt" id="bm-dark" onclick="setBasemap('dark')">Cyber Dark</button>
+                <button class="basemap-opt" id="bm-sat" onclick="setBasemap('satellite')">Satellite</button>
+            </div>
+
+            <!-- Floating Cyber Controls -->
+            <div class="map-controls">
+                <button class="map-ctrl-btn" id="btn-arcs" onclick="toggleCorridorArcs()" title="Toggle Global Innovation Corridors">
+                    <svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"></circle><circle cx="18" cy="18" r="3"></circle><path d="M8.59 8.59a9 9 0 0 1 12.73 0"></path><path d="M2.68 15.41a9 9 0 0 1 12.73 0"></path></svg>
+                </button>
+                <button class="map-ctrl-btn" onclick="map.zoomIn()" title="Zoom In">
+                    <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg>
+                </button>
+                <button class="map-ctrl-btn" onclick="map.zoomOut()" title="Zoom Out">
+                    <svg viewBox="0 0 24 24"><path d="M5 12h14"></path></svg>
+                </button>
+                <button class="map-ctrl-btn" onclick="resetToWorldView()" title="Reset Global View">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path></svg>
+                </button>
+            </div>
+
+            <!-- Target Dossier (Side Drawer / Inspector) -->
+            <div class="target-drawer" id="target-drawer">
+                <div class="drawer-header">
+                    <div class="drawer-title-wrap">
+                        <span class="drawer-sub" id="dossier-id-tag">TARGET DOSSIER // HUB</span>
+                        <h2 class="drawer-title" id="dossier-city-name">City Name</h2>
+                    </div>
+                    <button class="drawer-close" onclick="closeTargetDossier()" title="Close Inspector (Esc)">✕</button>
+                </div>
+
+                <div class="drawer-content">
+                    <div class="dossier-spec-grid">
+                        <div class="spec-box">
+                            <span class="spec-label">Territory</span>
+                            <span class="spec-val" id="dossier-country">--</span>
+                        </div>
+                        <div class="spec-box">
+                            <span class="spec-label">Zone</span>
+                            <span class="spec-val" id="dossier-region">--</span>
+                        </div>
+                        <div class="spec-box">
+                            <span class="spec-label">GPS Coordinates</span>
+                            <span class="spec-val accent" id="dossier-coords">--</span>
+                        </div>
+                        <div class="spec-box">
+                            <span class="spec-label">Ecosystem Rank</span>
+                            <span class="spec-val accent" id="dossier-rank">--</span>
+                        </div>
+                    </div>
+
+                    <div class="panel-label">Monitored Robotics Entities (<span id="dossier-company-count">0</span>)</div>
+                    <div class="dossier-company-list" id="dossier-list">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+
+                <div class="drawer-footer">
+                    <button class="drawer-footer-btn primary" id="dossier-recenter-btn">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="3"></circle></svg>
+                        Lock Target
+                    </button>
+                    <button class="drawer-footer-btn secondary" id="dossier-share-btn">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                        Copy Link
+                    </button>
+                </div>
+            </div>
         </section>
     </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-nav-bar">
+        <button class="mobile-nav-btn active" id="mob-btn-map" onclick="setMobileView('map')">🗺️ Map</button>
+        <button class="mobile-nav-btn" id="mob-btn-dir" onclick="setMobileView('dir')">📋 Directory</button>
+        <button class="mobile-nav-btn" onclick="toggleIntelModal(true)">📊 Intel</button>
+    </nav>
+
+    <!-- Global Intelligence Modal -->
+    <div class="modal-backdrop" id="intel-modal" onclick="onModalBackdropClick(event)">
+        <div class="intel-modal">
+            <div class="intel-header">
+                <div class="intel-title">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--signal)" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"></path></svg>
+                    Global Robotics Ecosystem Intelligence
+                </div>
+                <button class="drawer-close" onclick="toggleIntelModal(false)">✕</button>
+            </div>
+            <div class="intel-body">
+                <div class="stats-kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-num" id="kpi-total-cos">186</div>
+                        <div class="kpi-label">Active Entities</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-num" id="kpi-total-cities">58</div>
+                        <div class="kpi-label">Global Hubs</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-num" id="kpi-top-city">Bay Area</div>
+                        <div class="kpi-label">Leading Hub</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-num" id="kpi-top-region">N. America</div>
+                        <div class="kpi-label">Dominant Zone</div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="chart-section-title">Regional Distribution of Robotics Companies</div>
+                    <div class="bars-container" id="region-bars-container"></div>
+                </div>
+
+                <div>
+                    <div class="chart-section-title">Top 10 Global Robotics Super-Hubs</div>
+                    <div class="bars-container" id="top-cities-bars-container"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div class="toast-container" id="toast-container"></div>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 
     <script>
+        // Global State Variables
         let cityData = [];
+        let allCompanies = [];
         let activeRegion = 'All';
+        let activeDensity = 'all';
+        let currentViewTab = 'hubs'; // 'hubs' | 'companies'
+        let currentBasemap = 'streets';
+        let currentTheme = 'light';
+        try {
+            const savedTheme = localStorage.getItem('robotics_atlas_theme');
+            if (savedTheme === 'dark' || savedTheme === 'light') {
+                currentTheme = savedTheme;
+            }
+        } catch (e) {}
+
+        let activeSelectedCityId = null;
+        let searchQuery = '';
+
         let markers = {};
         let markerObjects = [];
+        let tileLayerInstance = null;
 
-        // Map init
+        // Telemetry Audio SFX State
+        let sfxEnabled = false;
+        let audioCtx = null;
+
+        // Autopilot Surveillance Tour State
+        let isAutopilot = false;
+        let autopilotTimeout = null;
+        let autopilotList = [];
+        let currentAutopilotIdx = 0;
+        const AUTOPILOT_STEP_TIME = 7500;
+
+        // Innovation Corridor Arcs State
+        let arcsLayer = null;
+        let arcsVisible = false;
+
+        // Leaflet Map Initialization
         const map = L.map('map', {
             zoomControl: false,
             minZoom: 2,
-            maxZoom: 14,
+            maxZoom: 18,
             worldCopyJump: true
         }).setView([25, 20], 3);
 
-        L.control.zoom({ position: 'bottomright' }).addTo(map);
+        // 100% Key-Free Tile Layer Definitions (No API key required)
+        const basemaps = {
+            dark: {
+                url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                options: {
+                    maxZoom: 19,
+                    className: 'atlas-basemap',
+                    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> contributors'
+                }
+            },
+            satellite: {
+                url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+                options: {
+                    maxZoom: 18,
+                    attribution: 'Tiles &copy; Esri &mdash; Source: Esri, USGS, AeroGRID, IGN'
+                }
+            },
+            streets: {
+                url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                options: {
+                    maxZoom: 19,
+                    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> contributors'
+                }
+            }
+        };
 
-        // Key-free tiles; style only the basemap so markers retain their heat colors.
-        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-            className: 'atlas-basemap',
-            maxZoom: 19
-        }).addTo(map);
+        function setBasemap(type, notify = true) {
+            currentBasemap = type;
+            if (tileLayerInstance) {
+                map.removeLayer(tileLayerInstance);
+            }
+            const config = basemaps[type] || basemaps.streets;
+            tileLayerInstance = L.tileLayer(config.url, config.options).addTo(map);
 
-        const markerGroup = L.layerGroup().addTo(map);
-        const cityListContainer = document.getElementById('city-list');
-        const regionContainer = document.getElementById('region-filters');
+            const mapWrap = document.getElementById('map-wrap');
+            if (mapWrap) {
+                mapWrap.classList.toggle('standard-mode', type === 'streets');
+            }
 
-        // Heat colors by company count
-        function getHeatColor(count) {
-            if (count >= 10) return { fill: '#f0556a', label: 'rose' };
-            if (count >= 5)  return { fill: '#f2a93b', label: 'amber' };
-            if (count >= 3)  return { fill: '#4fb6e0', label: 'cyan' };
-            return { fill: '#5c6878', label: 'slate' };
+            document.querySelectorAll('.basemap-opt').forEach(btn => btn.classList.remove('active'));
+            const idMap = { dark: 'bm-dark', satellite: 'bm-sat', streets: 'bm-streets' };
+            const activeBtn = document.getElementById(idMap[type] || 'bm-streets');
+            if (activeBtn) activeBtn.classList.add('active');
+
+            const basemapNames = { dark: 'Cyber Dark (OSM)', satellite: 'Orbital Satellite', streets: 'Standard OSM' };
+            if (notify) {
+                showToast('DISPLAY', `Basemap: ${basemapNames[type] || type}`);
+            }
+            if (cityData && cityData.length > 0) {
+                render();
+            }
         }
 
+        // ==========================================
+        // Theme Engine (Light Default & Cyber Dark)
+        // ==========================================
+        function applyTheme(theme, notify = true) {
+            currentTheme = theme;
+            document.documentElement.setAttribute('data-theme', theme);
+            try {
+                localStorage.setItem('robotics_atlas_theme', theme);
+            } catch (e) {}
+
+            const btnLabel = document.getElementById('theme-label');
+            const icon = document.getElementById('theme-icon');
+            if (btnLabel) {
+                btnLabel.innerText = theme === 'light' ? 'Theme: Light' : 'Theme: Dark';
+            }
+            if (icon) {
+                icon.innerHTML = theme === 'light'
+                    ? `<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>`
+                    : `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>`;
+            }
+
+            // Align default map tile layer with theme if switching between light/dark
+            if (theme === 'light' && currentBasemap === 'dark') {
+                setBasemap('streets', false);
+            } else if (theme === 'dark' && currentBasemap === 'streets') {
+                setBasemap('dark', false);
+            }
+
+            // Refresh innovation corridors if visible
+            if (arcsVisible && arcsLayer) {
+                arcsLayer.eachLayer(layer => {
+                    if (layer.setStyle) {
+                        layer.setStyle({
+                            color: theme === 'light' ? '#0d9488' : '#00f3a6',
+                            opacity: theme === 'light' ? 0.65 : 0.45
+                        });
+                    }
+                });
+            }
+
+            if (notify) {
+                showToast('THEME', `Switched to ${theme.toUpperCase()} mode`);
+                if (typeof playChirp === 'function') playChirp();
+            }
+
+            if (cityData && cityData.length > 0) {
+                render();
+            }
+        }
+
+        function toggleTheme() {
+            applyTheme(currentTheme === 'light' ? 'dark' : 'light', true);
+        }
+
+        // Initialize default key-free basemap & theme
+        setBasemap(currentTheme === 'dark' ? 'dark' : 'streets', false);
+        applyTheme(currentTheme, false);
+
+        const markerGroup = L.layerGroup().addTo(map);
+        const cardsContainer = document.getElementById('cards-container');
+        const regionContainer = document.getElementById('region-filters');
+        const omniSearchInput = document.getElementById('omni-search');
+        const searchClearBtn = document.getElementById('search-clear-btn');
+
+        // Color heat mapping by entity count (theme-aware)
+        function getHeatColor(count) {
+            const isLight = currentTheme === 'light';
+            if (count >= 10) return { fill: isLight ? '#e11d48' : '#ff3366', label: 'rose' };
+            if (count >= 5)  return { fill: isLight ? '#d97706' : '#ffb830', label: 'amber' };
+            if (count >= 3)  return { fill: isLight ? '#0284c7' : '#00d2ff', label: 'cyan' };
+            return { fill: isLight ? '#475569' : '#64748b', label: 'slate' };
+        }
+
+        // Extract clean domain for pills
+        function getDomainFromUrl(url) {
+            try {
+                if (!url) return '';
+                const parsed = new URL(url);
+                return parsed.hostname.replace(/^www\./, '');
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function highlightMatch(text, query) {
+            if (!query || !text) return text;
+            const cleanQuery = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const regex = new RegExp(`(${cleanQuery})`, 'gi');
+            return text.replace(regex, '<mark class="highlight">$1</mark>');
+        }
+
+        // Build popup HTML for a city
         function buildPopupContent(item) {
             const heat = getHeatColor(item.companies.length);
-            const rows = item.companies.map((c, i) => {
+            const rows = item.companies.slice(0, 7).map((c, i) => {
                 const url = c.url || `https://www.google.com/search?q=${encodeURIComponent(c.name.replace(/\s*\(.*?\)\s*/g, '') + ' robotics company')}`;
                 return `
                 <a class="pop-row" href="${url}" target="_blank" rel="noopener noreferrer">
@@ -401,103 +1949,280 @@
                 </a>`;
             }).join('');
 
+            const extraNotice = item.companies.length > 7 ? 
+                `<div style="font-family:var(--mono); font-size:10px; color:var(--text-faint); text-align:center; padding:4px 0;">+${item.companies.length - 7} more entities</div>` : '';
+
             return `
                 <div class="pop">
                     <div class="pop-head">
                         <span class="pop-dot" style="background:${heat.fill}"></span>
                         <span class="pop-title">${item.city}</span>
-                        <span class="pop-count" style="color:${heat.fill};border-color:${heat.fill}40">${item.companies.length}</span>
+                        <span class="pop-count" style="color:${heat.fill};border-color:${heat.fill}50">${item.companies.length}</span>
                     </div>
                     <div class="pop-meta">${item.country} · ${item.region}</div>
                     <div class="pop-list">${rows}</div>
+                    ${extraNotice}
+                    <button class="pop-footer-btn" onclick="openTargetDossier('${item.id}', true)">Open Full Dossier [→]</button>
                 </div>`;
         }
 
+        // Filter and Render UI
         function render() {
             markerGroup.clearLayers();
             markers = {};
             markerObjects = [];
-            cityListContainer.innerHTML = '';
 
-            const filtered = activeRegion === 'All' ? cityData : cityData.filter(c => c.region === activeRegion);
-            const sorted = [...filtered].sort((a, b) => b.companies.length - a.companies.length);
+            const query = searchQuery.trim().toLowerCase();
 
-            let totalCompanies = 0;
+            // Filter cities
+            const filteredCities = cityData.filter(item => {
+                // Region filter
+                if (activeRegion !== 'All' && item.region !== activeRegion) return false;
 
-            sorted.forEach((item, idx) => {
-                totalCompanies += item.companies.length;
+                // Density filter
+                const cCount = item.companies.length;
+                if (activeDensity === '10+' && cCount < 10) return false;
+                if (activeDensity === '5-9' && (cCount < 5 || cCount > 9)) return false;
+                if (activeDensity === '3-4' && (cCount < 3 || cCount > 4)) return false;
+                if (activeDensity === '1-2' && (cCount < 1 || cCount > 2)) return false;
+
+                // Search query
+                if (query) {
+                    const matchCity = item.city.toLowerCase().includes(query);
+                    const matchCountry = item.country.toLowerCase().includes(query);
+                    const matchRegion = item.region.toLowerCase().includes(query);
+                    const matchCompany = item.companies.some(c => c.name.toLowerCase().includes(query) || (c.url && c.url.toLowerCase().includes(query)));
+                    if (!matchCity && !matchCountry && !matchRegion && !matchCompany) return false;
+                }
+                return true;
+            });
+
+            // Sort cities
+            const sortMode = document.getElementById('hub-sort-select').value;
+            filteredCities.sort((a, b) => {
+                if (sortMode === 'city-asc') return a.city.localeCompare(b.city);
+                if (sortMode === 'country-asc') return a.country.localeCompare(b.country);
+                return b.companies.length - a.companies.length;
+            });
+
+            // Render Map Markers for filtered cities
+            filteredCities.forEach((item, idx) => {
                 const heat = getHeatColor(item.companies.length);
-                const radius = Math.max(5, Math.min(22, item.companies.length * 1.8 + 3));
+                const radius = Math.max(6, Math.min(24, item.companies.length * 1.8 + 4));
                 const popupContent = buildPopupContent(item);
 
                 // Range ring
                 const ring = L.circleMarker([item.lat, item.lng], {
-                    radius: radius + 6,
+                    radius: radius + 7,
                     color: heat.fill,
                     weight: 1,
-                    opacity: 0.35,
+                    opacity: currentTheme === 'light' ? 0.45 : 0.35,
                     fill: false,
                     interactive: false
                 }).addTo(markerGroup);
 
-                // Glow
+                // Glow ring
                 const glow = L.circleMarker([item.lat, item.lng], {
-                    radius: radius + 9,
+                    radius: radius + 11,
                     fillColor: heat.fill,
                     color: 'transparent',
-                    fillOpacity: 0.10,
+                    fillOpacity: currentTheme === 'light' ? 0.16 : 0.12,
                     interactive: false
                 }).addTo(markerGroup);
 
-                // Core
+                // Center core dot
+                const strokeColor = currentTheme === 'light' 
+                    ? '#ffffff' 
+                    : (currentBasemap === 'streets' ? 'rgba(15, 23, 42, 0.75)' : 'rgba(255, 255, 255, 0.85)');
                 const dot = L.circleMarker([item.lat, item.lng], {
                     radius: radius,
                     fillColor: heat.fill,
-                    color: 'rgba(255,255,255,0.35)',
-                    weight: 1,
-                    fillOpacity: 0.9
+                    color: strokeColor,
+                    weight: currentTheme === 'light' ? 1.8 : 1.4,
+                    fillOpacity: 0.95
                 }).addTo(markerGroup);
 
-                dot.bindPopup(popupContent, { maxWidth: 360 });
+                dot.bindPopup(popupContent, { maxWidth: 360, className: 'cyber-popup' });
 
                 dot.on('mouseover', function() {
-                    this.setStyle({ fillOpacity: 1, weight: 2 });
-                    glow.setStyle({ fillOpacity: 0.22 });
-                    ring.setStyle({ opacity: 0.8 });
+                    this.setStyle({ fillOpacity: 1, weight: 2.2 });
+                    glow.setStyle({ fillOpacity: 0.28 });
+                    ring.setStyle({ opacity: 0.85 });
+                    highlightSidebarCard(item.id);
                 });
                 dot.on('mouseout', function() {
-                    this.setStyle({ fillOpacity: 0.9, weight: 1 });
-                    glow.setStyle({ fillOpacity: 0.10 });
+                    this.setStyle({ fillOpacity: 0.92, weight: 1.2 });
+                    glow.setStyle({ fillOpacity: 0.12 });
                     ring.setStyle({ opacity: 0.35 });
+                    unhighlightSidebarCard(item.id);
                 });
 
-                markers[item.id] = function() { dot.openPopup(); };
-                markerObjects.push({ dot, glow, ring });
+                dot.on('click', function() {
+                    openTargetDossier(item.id, false);
+                });
 
-                // Sidebar card
+                markers[item.id] = {
+                    open: () => dot.openPopup(),
+                    dot,
+                    glow,
+                    ring,
+                    lat: item.lat,
+                    lng: item.lng
+                };
+            });
+
+            // Update stats
+            document.getElementById('results-count-label').innerText = `${filteredCities.length} HUBS IDENTIFIED`;
+
+            // If Hubs tab is active, render Hub Cards in sidebar
+            if (currentViewTab === 'hubs') {
+                renderHubsList(filteredCities, query);
+            } else {
+                renderCompaniesList(query);
+            }
+        }
+
+        function renderHubsList(cities, query) {
+            cardsContainer.innerHTML = '';
+            if (cities.length === 0) {
+                cardsContainer.innerHTML = `
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="m15 9-6 6M9 9l6 6"></path></svg>
+                        <div>NO HUBS MATCH SEARCH CRITERIA</div>
+                        <div style="font-size:10px; opacity:0.6;">Try clearing filters or changing search terms</div>
+                    </div>`;
+                return;
+            }
+
+            cities.forEach((item, idx) => {
+                const heat = getHeatColor(item.companies.length);
                 const card = document.createElement('div');
-                card.className = 'city-card';
-                card.onclick = () => focusCity(item.id, item.lat, item.lng);
+                card.className = `city-card${activeSelectedCityId === item.id ? ' active-target' : ''}`;
+                card.id = `card-${item.id}`;
+                card.onclick = () => {
+                    focusCity(item.id, item.lat, item.lng);
+                    openTargetDossier(item.id, false);
+                };
 
-                const initials = item.companies.slice(0, 4).map(c => {
+                const initials = item.companies.slice(0, 5).map(c => {
                     return `<span class="co-initial">${c.name.charAt(0)}</span>`;
                 }).join('');
-                const extra = item.companies.length > 4 ? `<span class="co-extra">+${item.companies.length - 4}</span>` : '';
+                const extra = item.companies.length > 5 ? `<span class="co-extra">+${item.companies.length - 5}</span>` : '';
+
+                const displayCity = highlightMatch(item.city, query);
+                const displayCountry = highlightMatch(item.country, query);
 
                 card.innerHTML = `
                     <span class="co-rank">${String(idx + 1).padStart(2, '0')}</span>
                     <div class="co-main">
-                        <div class="co-name">${item.city}</div>
-                        <div class="co-country">${item.country}</div>
+                        <div class="co-name">${displayCity}</div>
+                        <div class="co-country">${displayCountry} · ${item.region}</div>
                     </div>
-                    <span class="co-count" style="color:${heat.fill};border-color:${heat.fill}40">${item.companies.length}</span>
-                    <div class="co-initials">${initials}${extra}</div>
+                    <span class="co-count" style="color:${heat.fill};border-color:${heat.fill}50">${item.companies.length}</span>
+                    <div class="co-tags">${initials}${extra}</div>
                 `;
-                cityListContainer.appendChild(card);
+
+                card.onmouseenter = () => {
+                    if (markers[item.id]) {
+                        markers[item.id].dot.setStyle({ fillOpacity: 1, weight: 2.5 });
+                        markers[item.id].glow.setStyle({ fillOpacity: 0.35 });
+                    }
+                };
+                card.onmouseleave = () => {
+                    if (markers[item.id]) {
+                        markers[item.id].dot.setStyle({ fillOpacity: 0.92, weight: 1.2 });
+                        markers[item.id].glow.setStyle({ fillOpacity: 0.12 });
+                    }
+                };
+
+                cardsContainer.appendChild(card);
+            });
+        }
+
+        function renderCompaniesList(query) {
+            cardsContainer.innerHTML = '';
+
+            let filteredCompanies = allCompanies.filter(c => {
+                if (activeRegion !== 'All' && c.region !== activeRegion) return false;
+                if (!query) return true;
+                return c.name.toLowerCase().includes(query) ||
+                       c.city.toLowerCase().includes(query) ||
+                       c.country.toLowerCase().includes(query) ||
+                       (c.domain && c.domain.toLowerCase().includes(query));
             });
 
-            document.getElementById('total-count').innerText = totalCompanies;
-            document.getElementById('city-count').innerText = sorted.length;
+            const sortMode = document.getElementById('company-sort-select').value;
+            filteredCompanies.sort((a, b) => {
+                if (sortMode === 'city-asc') return a.city.localeCompare(b.city);
+                return a.name.localeCompare(b.name);
+            });
+
+            document.getElementById('companies-count-label').innerText = `${filteredCompanies.length} COMPANIES REGISTERED`;
+
+            if (filteredCompanies.length === 0) {
+                cardsContainer.innerHTML = `
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="m15 9-6 6M9 9l6 6"></path></svg>
+                        <div>NO COMPANIES MATCH QUERY</div>
+                    </div>`;
+                return;
+            }
+
+            filteredCompanies.forEach(c => {
+                const card = document.createElement('div');
+                card.className = 'company-item-card';
+                card.onclick = () => {
+                    focusCity(c.cityId, c.lat, c.lng);
+                    openTargetDossier(c.cityId, false);
+                };
+
+                const displayName = highlightMatch(c.name, query);
+                const displayCity = highlightMatch(`${c.city}, ${c.country}`, query);
+
+                card.innerHTML = `
+                    <div class="company-header">
+                        <span class="company-title">${displayName}</span>
+                        ${c.url ? `<a href="${c.url}" target="_blank" rel="noopener noreferrer" class="company-link-btn" onclick="event.stopPropagation()" title="Open homepage">↗</a>` : ''}
+                    </div>
+                    <div class="company-meta">
+                        <span class="company-hub-pill">⌖ ${displayCity}</span>
+                        <span class="company-domain">${c.domain || 'N/A'}</span>
+                    </div>
+                `;
+                cardsContainer.appendChild(card);
+            });
+        }
+
+        function highlightSidebarCard(cityId) {
+            const card = document.getElementById(`card-${cityId}`);
+            if (card) {
+                card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                card.classList.add('active-target');
+            }
+        }
+        function unhighlightSidebarCard(cityId) {
+            if (activeSelectedCityId !== cityId) {
+                const card = document.getElementById(`card-${cityId}`);
+                if (card) card.classList.remove('active-target');
+            }
+        }
+
+        function switchViewTab(tab) {
+            currentViewTab = tab;
+            document.getElementById('tab-hubs').classList.toggle('active', tab === 'hubs');
+            document.getElementById('tab-companies').classList.toggle('active', tab === 'companies');
+            document.getElementById('hubs-controls').style.display = tab === 'hubs' ? 'block' : 'none';
+            document.getElementById('companies-controls').style.display = tab === 'companies' ? 'block' : 'none';
+            render();
+        }
+
+        function setDensityFilter(density) {
+            activeDensity = density;
+            document.querySelectorAll('.density-chip').forEach(c => c.classList.remove('active'));
+            const idMap = { 'all': 'filter-dens-all', '10+': 'filter-dens-10', '5-9': 'filter-dens-5', '3-4': 'filter-dens-3', '1-2': 'filter-dens-1' };
+            const el = document.getElementById(idMap[density]);
+            if (el) el.classList.add('active');
+            render();
         }
 
         function buildRegionFilters() {
@@ -519,57 +2244,602 @@
                         const regionCities = cityData.filter(c => c.region === r);
                         if (regionCities.length) {
                             const bounds = L.latLngBounds(regionCities.map(c => [c.lat, c.lng]));
-                            map.flyToBounds(bounds.pad(0.4), { animate: true, duration: 1.2 });
+                            map.flyToBounds(bounds.pad(0.3), { animate: true, duration: 1.2 });
                         }
                     } else {
-                        map.flyTo([25, 20], 3, { animate: true, duration: 1.2 });
+                        resetToWorldView();
                     }
                 };
                 regionContainer.appendChild(chip);
             });
         }
 
+        function onSortChange() { render(); }
+        function onCompanySortChange() { render(); }
+
+        // Omnibox search handling
+        omniSearchInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            searchClearBtn.style.display = searchQuery ? 'flex' : 'none';
+            document.getElementById('search-tag').style.display = searchQuery ? 'none' : 'block';
+            render();
+        });
+
+        function clearSearch() {
+            omniSearchInput.value = '';
+            searchQuery = '';
+            searchClearBtn.style.display = 'none';
+            document.getElementById('search-tag').style.display = 'block';
+            omniSearchInput.focus();
+            render();
+        }
+
+        // Focus & Fly to City
         window.focusCity = function(cityId, lat, lng) {
+            activeSelectedCityId = cityId;
+            document.querySelectorAll('.city-card').forEach(c => c.classList.remove('active-target'));
+            const card = document.getElementById(`card-${cityId}`);
+            if (card) card.classList.add('active-target');
+
             map.flyTo([lat, lng], 8, { animate: true, duration: 1.2 });
             setTimeout(() => {
-                if (typeof markers[cityId] === 'function') markers[cityId]();
+                if (markers[cityId] && typeof markers[cityId].open === 'function') {
+                    markers[cityId].open();
+                }
             }, 900);
+
+            // Update URL hash without reload
+            try {
+                history.replaceState(null, '', `#city=${encodeURIComponent(cityId)}`);
+            } catch (e) {}
         };
 
-        // HUD: live clock
-        const clockEl = document.getElementById('clock');
-        function tick() {
-            clockEl.textContent = new Date().toUTCString().slice(17, 25) + ' UTC';
-        }
-        tick();
-        setInterval(tick, 1000);
+        // Target Dossier Drawer
+        function openTargetDossier(cityId, recenter) {
+            const item = cityData.find(c => c.id === cityId);
+            if (!item) return;
 
-        // HUD: crosshair + coordinate readout
+            activeSelectedCityId = cityId;
+            document.getElementById('dossier-id-tag').innerText = `TARGET DOSSIER // [${item.id.toUpperCase()}]`;
+            document.getElementById('dossier-city-name').innerText = item.city;
+            document.getElementById('dossier-country').innerText = item.country;
+            document.getElementById('dossier-region').innerText = item.region;
+            document.getElementById('dossier-coords').innerText = `${item.lat.toFixed(4)}°, ${item.lng.toFixed(4)}°`;
+            
+            // Calculate rank
+            const rank = [...cityData].sort((a, b) => b.companies.length - a.companies.length).findIndex(c => c.id === item.id) + 1;
+            document.getElementById('dossier-rank').innerText = `#${String(rank).padStart(2, '0')} of ${cityData.length} HUBS`;
+            document.getElementById('dossier-company-count').innerText = item.companies.length;
+
+            const listEl = document.getElementById('dossier-list');
+            listEl.innerHTML = '';
+
+            item.companies.forEach((co, idx) => {
+                const domain = getDomainFromUrl(co.url);
+                const googleSearchUrl = `https://www.google.com/search?q=${encodeURIComponent(co.name.replace(/\s*\(.*?\)\s*/g, '') + ' robotics company')}`;
+                const targetUrl = co.url || googleSearchUrl;
+
+                const row = document.createElement('div');
+                row.className = 'dossier-company-card';
+                row.innerHTML = `
+                    <div class="dossier-co-left">
+                        <span class="dossier-co-num">${String(idx + 1).padStart(2, '0')}</span>
+                        <div>
+                            <div class="dossier-co-name">${co.name}</div>
+                            <div class="dossier-co-domain">${domain || 'google search'}</div>
+                        </div>
+                    </div>
+                    <div class="dossier-actions">
+                        <a href="${targetUrl}" target="_blank" rel="noopener noreferrer" class="dossier-action-btn" title="Open Homepage">
+                            Website ↗
+                        </a>
+                    </div>
+                `;
+                listEl.appendChild(row);
+            });
+
+            document.getElementById('dossier-recenter-btn').onclick = () => focusCity(item.id, item.lat, item.lng);
+            document.getElementById('dossier-share-btn').onclick = () => {
+                copyShareLink(item.id);
+            };
+
+            document.getElementById('target-drawer').classList.add('open');
+
+            if (recenter) {
+                focusCity(item.id, item.lat, item.lng);
+            }
+        }
+
+        function closeTargetDossier() {
+            document.getElementById('target-drawer').classList.remove('open');
+            activeSelectedCityId = null;
+            document.querySelectorAll('.city-card').forEach(c => c.classList.remove('active-target'));
+        }
+
+        function resetToWorldView() {
+            map.flyTo([25, 20], 3, { animate: true, duration: 1.2 });
+            closeTargetDossier();
+            try { history.replaceState(null, '', window.location.pathname); } catch (e) {}
+        }
+
+        function jumpToRandomHub() {
+            if (!cityData.length) return;
+            const rand = cityData[Math.floor(Math.random() * cityData.length)];
+            focusCity(rand.id, rand.lat, rand.lng);
+            openTargetDossier(rand.id, false);
+            showToast('TARGET LOCKED', `${rand.city} (${rand.companies.length} entities)`);
+        }
+
+        function copyShareLink(cityId) {
+            const id = cityId || activeSelectedCityId;
+            const url = id ? `${window.location.origin}${window.location.pathname}#city=${encodeURIComponent(id)}` : window.location.href;
+            navigator.clipboard.writeText(url).then(() => {
+                showToast('INTEL', 'Shareable link copied to clipboard');
+            }).catch(() => {
+                showToast('NOTICE', url);
+            });
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {
+                    showToast('ERROR', 'Fullscreen not permitted');
+                });
+            } else {
+                if (document.exitFullscreen) document.exitFullscreen();
+            }
+        }
+
+        // Global Intel Modal
+        function toggleIntelModal(show) {
+            const modal = document.getElementById('intel-modal');
+            if (show) {
+                buildIntelCharts();
+                modal.classList.add('open');
+            } else {
+                modal.classList.remove('open');
+            }
+        }
+
+        function onModalBackdropClick(e) {
+            if (e.target.id === 'intel-modal') {
+                toggleIntelModal(false);
+            }
+        }
+
+        function buildIntelCharts() {
+            const totalCos = allCompanies.length;
+            document.getElementById('kpi-total-cos').innerText = totalCos;
+            document.getElementById('kpi-total-cities').innerText = cityData.length;
+
+            const sortedCities = [...cityData].sort((a, b) => b.companies.length - a.companies.length);
+            if (sortedCities.length) {
+                document.getElementById('kpi-top-city').innerText = sortedCities[0].city.split('/')[0].trim();
+            }
+
+            // Region distribution
+            const regionCounts = {};
+            cityData.forEach(c => {
+                regionCounts[c.region] = (regionCounts[c.region] || 0) + c.companies.length;
+            });
+
+            const sortedRegions = Object.entries(regionCounts).sort((a, b) => b[1] - a[1]);
+            if (sortedRegions.length) {
+                document.getElementById('kpi-top-region').innerText = sortedRegions[0][0];
+            }
+
+            const regionContainer = document.getElementById('region-bars-container');
+            regionContainer.innerHTML = '';
+            const maxRegionCount = sortedRegions[0][1];
+
+            sortedRegions.forEach(([region, count]) => {
+                const pct = Math.round((count / totalCos) * 100);
+                const widthPct = Math.round((count / maxRegionCount) * 100);
+                const row = document.createElement('div');
+                row.className = 'bar-row';
+                row.innerHTML = `
+                    <div class="bar-label-wrap">
+                        <span>${region}</span>
+                        <span><b>${count}</b> entities (${pct}%)</span>
+                    </div>
+                    <div class="bar-track">
+                        <div class="bar-fill" style="width:${widthPct}%; background:var(--signal);"></div>
+                    </div>
+                `;
+                regionContainer.appendChild(row);
+            });
+
+            // Top 10 Hubs
+            const topHubs = sortedCities.slice(0, 10);
+            const topHubsContainer = document.getElementById('top-cities-bars-container');
+            topHubsContainer.innerHTML = '';
+            const maxHubCount = topHubs[0].companies.length;
+
+            topHubs.forEach((hub, idx) => {
+                const heat = getHeatColor(hub.companies.length);
+                const widthPct = Math.round((hub.companies.length / maxHubCount) * 100);
+                const row = document.createElement('div');
+                row.className = 'bar-row';
+                row.innerHTML = `
+                    <div class="bar-label-wrap">
+                        <span>#${String(idx + 1).padStart(2, '0')} ${hub.city} <span style="color:var(--text-faint)">(${hub.country})</span></span>
+                        <span style="color:${heat.fill}"><b>${hub.companies.length}</b> entities</span>
+                    </div>
+                    <div class="bar-track">
+                        <div class="bar-fill" style="width:${widthPct}%; background:${heat.fill};"></div>
+                    </div>
+                `;
+                topHubsContainer.appendChild(row);
+            });
+        }
+
+        // Toast Engine
+        function showToast(prefix, msg) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerHTML = `<span class="toast-prefix">[${prefix}]</span> <span>${msg}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(10px)';
+                toast.style.transition = 'all .25s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        // Live Clock
+        const clockEl = document.getElementById('hud-clock');
+        function updateClock() {
+            const now = new Date();
+            const pad = n => String(n).padStart(2, '0');
+            const h = pad(now.getUTCHours());
+            const m = pad(now.getUTCMinutes());
+            const s = pad(now.getUTCSeconds());
+            clockEl.innerHTML = `${h}<span class="colon">:</span>${m}<span class="colon">:</span>${s} UTC`;
+        }
+        updateClock();
+        setInterval(updateClock, 1000);
+
+        // HUD Crosshair and GPS Scanning Readout
         const crosshairEl = document.getElementById('crosshair');
-        const coordEl = document.getElementById('coord');
+        const coordValEl = document.getElementById('coord-val');
         map.on('mousemove', function(e) {
             const p = map.latLngToContainerPoint(e.latlng);
             crosshairEl.style.left = p.x + 'px';
             crosshairEl.style.top = p.y + 'px';
             crosshairEl.style.opacity = '1';
-            const lat = e.latlng.lat.toFixed(4).padStart(8, ' ');
-            const lng = e.latlng.lng.toFixed(4).padStart(9, ' ');
-            coordEl.innerHTML = `<span class="lbl">SCAN</span> LAT ${lat} · LNG ${lng}`;
+
+            const latDir = e.latlng.lat >= 0 ? 'N' : 'S';
+            const lngDir = e.latlng.lng >= 0 ? 'E' : 'W';
+            const latStr = Math.abs(e.latlng.lat).toFixed(4) + '° ' + latDir;
+            const lngStr = Math.abs(e.latlng.lng).toFixed(4) + '° ' + lngDir;
+            coordValEl.innerText = `LAT ${latStr} · LNG ${lngStr}`;
         });
         map.on('mouseout', function() { crosshairEl.style.opacity = '0'; });
 
-        // Load data
+        // Keyboard Shortcuts
+        window.addEventListener('keydown', (e) => {
+            if (e.key === '/' && document.activeElement !== omniSearchInput) {
+                e.preventDefault();
+                omniSearchInput.focus();
+            } else if (e.key === 'Escape') {
+                closeTargetDossier();
+                toggleIntelModal(false);
+                if (document.activeElement === omniSearchInput) {
+                    omniSearchInput.blur();
+                }
+            } else if ((e.key === 'g' || e.key === 'G') && document.activeElement.tagName !== 'INPUT') {
+                resetToWorldView();
+            } else if ((e.key === 'r' || e.key === 'R') && document.activeElement.tagName !== 'INPUT') {
+                jumpToRandomHub();
+            } else if ((e.key === 't' || e.key === 'T') && document.activeElement.tagName !== 'INPUT') {
+                toggleTheme();
+            } else if ((e.key === ' ' || e.key === 'a' || e.key === 'A') && document.activeElement.tagName !== 'INPUT') {
+                e.preventDefault();
+                toggleAutopilot();
+            }
+        });
+
+        // Mobile View Controller
+        function setMobileView(view) {
+            const asideEl = document.getElementById('sidebar-panel');
+            const mapWrapEl = document.getElementById('map-wrap');
+            document.getElementById('mob-btn-map').classList.toggle('active', view === 'map');
+            document.getElementById('mob-btn-dir').classList.toggle('active', view === 'dir');
+
+            if (view === 'map') {
+                mapWrapEl.classList.add('mobile-active');
+                asideEl.classList.remove('mobile-active');
+                setTimeout(() => map.invalidateSize(), 150);
+            } else {
+                mapWrapEl.classList.remove('mobile-active');
+                asideEl.classList.add('mobile-active');
+            }
+        }
+
+        // Deep-linking support on page load
+        function checkUrlHashTarget() {
+            const hash = window.location.hash;
+            if (!hash) return;
+            const params = new URLSearchParams(hash.replace(/^#/, ''));
+            const cityId = params.get('city');
+            const search = params.get('search');
+            const theme = params.get('theme');
+            const autoMode = params.get('auto') !== null || window.location.hash.includes('auto');
+
+            if (theme === 'dark' || theme === 'light') {
+                applyTheme(theme, false);
+            }
+            if (autoMode) {
+                setTimeout(startAutopilot, 800);
+            }
+
+            if (search) {
+                omniSearchInput.value = search;
+                searchQuery = search;
+                searchClearBtn.style.display = 'flex';
+                document.getElementById('search-tag').style.display = 'none';
+                render();
+            }
+            if (cityId) {
+                const target = cityData.find(c => c.id === cityId);
+                if (target) {
+                    setTimeout(() => {
+                        focusCity(target.id, target.lat, target.lng);
+                        openTargetDossier(target.id, false);
+                    }, 400);
+                }
+            }
+        }
+
+        // Load Company Data
         fetch('companies.json')
             .then(res => {
-                if (!res.ok) throw new Error('HTTP ' + res.status);
+                if (!res.ok) throw new Error('HTTP status ' + res.status);
                 return res.json();
             })
             .then(data => {
                 cityData = data;
+                
+                // Build flat companies list
+                allCompanies = [];
+                let totalCos = 0;
+                cityData.forEach(city => {
+                    city.companies.forEach(co => {
+                        totalCos++;
+                        allCompanies.push({
+                            name: co.name,
+                            url: co.url,
+                            domain: getDomainFromUrl(co.url),
+                            city: city.city,
+                            country: city.country,
+                            region: city.region,
+                            cityId: city.id,
+                            lat: city.lat,
+                            lng: city.lng
+                        });
+                    });
+                });
+
+                // Update Header Stats
+                document.getElementById('stat-cities').innerText = cityData.length;
+                document.getElementById('stat-companies').innerText = totalCos;
+                document.getElementById('tab-hubs-count').innerText = cityData.length;
+                document.getElementById('tab-companies-count').innerText = totalCos;
+
                 buildRegionFilters();
                 render();
+                checkUrlHashTarget();
             })
-            .catch(err => console.error('Failed to load companies.json:', err));
+            .catch(err => {
+                console.error('Failed to load companies.json:', err);
+                showToast('ERROR', 'Failed to load telemetry database');
+            });
+
+        // ==========================================
+        // Web Audio Synthesized Telemetry SFX Engine
+        // ==========================================
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioClass) audioCtx = new AudioClass();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playTone(freq, type = 'sine', duration = 0.08, gainVal = 0.04) {
+            if (!sfxEnabled) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        function playChirp() {
+            if (!sfxEnabled) return;
+            playTone(580, 'sine', 0.04, 0.04);
+            setTimeout(() => playTone(880, 'sine', 0.07, 0.03), 40);
+        }
+
+        function toggleSfx() {
+            sfxEnabled = !sfxEnabled;
+            initAudio();
+            document.getElementById('sfx-label').innerText = sfxEnabled ? 'SFX: On' : 'SFX: Off';
+            document.getElementById('btn-sfx').classList.toggle('active', sfxEnabled);
+            if (sfxEnabled) playChirp();
+            showToast('AUDIO', sfxEnabled ? 'Telemetry Audio Active' : 'Audio Muted');
+        }
+
+        // ==========================================
+        // Autonomous Surveillance Tour (Autopilot)
+        // ==========================================
+        function startAutopilot() {
+            isAutopilot = true;
+            document.getElementById('btn-autopilot').classList.add('active-gold');
+            document.getElementById('autopilot-btn-label').innerText = 'Stop Tour';
+            document.getElementById('autopilot-tracker').style.display = 'flex';
+
+            // Order hubs by density for an optimal grand tour
+            autopilotList = [...cityData].sort((a, b) => b.companies.length - a.companies.length);
+            currentAutopilotIdx = 0;
+
+            showToast('AUTOPILOT', 'Autonomous global tour initiated [Space to pause]');
+            runAutopilotStep();
+        }
+
+        function stopAutopilot() {
+            isAutopilot = false;
+            if (autopilotTimeout) clearTimeout(autopilotTimeout);
+            document.getElementById('btn-autopilot').classList.remove('active-gold');
+            document.getElementById('autopilot-btn-label').innerText = 'Auto Tour';
+            document.getElementById('autopilot-tracker').style.display = 'none';
+            showToast('AUTOPILOT', 'Autonomous tour paused');
+        }
+
+        function toggleAutopilot() {
+            if (isAutopilot) {
+                stopAutopilot();
+            } else {
+                startAutopilot();
+            }
+        }
+
+        function runAutopilotStep() {
+            if (!isAutopilot || autopilotList.length === 0) return;
+            const target = autopilotList[currentAutopilotIdx];
+
+            document.getElementById('autopilot-target-name').innerText = `${target.city.split('/')[0].trim().toUpperCase()} (${target.companies.length} ENTITIES)`;
+
+            focusCity(target.id, target.lat, target.lng);
+            openTargetDossier(target.id, false);
+            playChirp();
+
+            // Animate progress bar
+            const bar = document.getElementById('autopilot-progress-bar');
+            bar.style.transition = 'none';
+            bar.style.width = '0%';
+            setTimeout(() => {
+                bar.style.transition = `width ${AUTOPILOT_STEP_TIME}ms linear`;
+                bar.style.width = '100%';
+            }, 50);
+
+            if (autopilotTimeout) clearTimeout(autopilotTimeout);
+            autopilotTimeout = setTimeout(() => {
+                if (!isAutopilot) return;
+                currentAutopilotIdx = (currentAutopilotIdx + 1) % autopilotList.length;
+                runAutopilotStep();
+            }, AUTOPILOT_STEP_TIME);
+        }
+
+        // ==========================================
+        // Global Robotics Innovation Corridor Arcs
+        // ==========================================
+
+        const corridorPairs = [
+            ['sf_bay', 'boston'],
+            ['sf_bay', 'shenzhen'],
+            ['sf_bay', 'tokyo'],
+            ['shenzhen', 'tokyo'],
+            ['shenzhen', 'beijing'],
+            ['boston', 'zurich'],
+            ['zurich', 'munich'],
+            ['munich', 'london'],
+            ['tokyo', 'seoul'],
+            ['singapore', 'shenzhen'],
+            ['paris', 'london'],
+            ['tel_aviv', 'munich'],
+            ['pittsburgh', 'boston'],
+            ['austin', 'sf_bay'],
+            ['stockholm', 'odense']
+        ];
+
+        function createGeodesicCurve(lat1, lng1, lat2, lng2) {
+            const points = [];
+            const steps = 30;
+            const midLat = (lat1 + lat2) / 2 + Math.abs(lng1 - lng2) * 0.12;
+            const midLng = (lng1 + lng2) / 2;
+
+            for (let i = 0; i <= steps; i++) {
+                const t = i / steps;
+                // Quadratic Bezier interpolation
+                const lat = (1 - t) * (1 - t) * lat1 + 2 * (1 - t) * t * midLat + t * t * lat2;
+                const lng = (1 - t) * (1 - t) * lng1 + 2 * (1 - t) * t * midLng + t * t * lng2;
+                points.push([lat, lng]);
+            }
+            return points;
+        }
+
+        function toggleCorridorArcs() {
+            arcsVisible = !arcsVisible;
+            const btn = document.getElementById('btn-arcs');
+            if (btn) btn.classList.toggle('active', arcsVisible);
+
+            if (arcsVisible) {
+                if (!arcsLayer) {
+                    arcsLayer = L.layerGroup();
+                    corridorPairs.forEach(([id1, id2]) => {
+                        const c1 = cityData.find(c => c.id === id1);
+                        const c2 = cityData.find(c => c.id === id2);
+                        if (c1 && c2) {
+                            const curvePoints = createGeodesicCurve(c1.lat, c1.lng, c2.lat, c2.lng);
+                            L.polyline(curvePoints, {
+                                color: currentTheme === 'light' ? '#0d9488' : '#00f3a6',
+                                weight: currentTheme === 'light' ? 1.8 : 1.5,
+                                opacity: currentTheme === 'light' ? 0.65 : 0.45,
+                                className: 'corridor-arc',
+                                smoothFactor: 1
+                            }).addTo(arcsLayer);
+                        }
+                    });
+                }
+                map.addLayer(arcsLayer);
+                showToast('NETWORK', 'Innovation corridor arcs displayed');
+            } else {
+                if (arcsLayer) map.removeLayer(arcsLayer);
+                showToast('NETWORK', 'Innovation corridors hidden');
+            }
+        }
+
+        // ==========================================
+        // Data Export Engine (CSV / JSON / GeoJSON)
+        // ==========================================
+        function exportData(format = 'csv') {
+            if (format === 'csv') {
+                let csv = 'Company,Hub,Country,Region,Latitude,Longitude,Website\n';
+                allCompanies.forEach(c => {
+                    const cleanName = `"${c.name.replace(/"/g, '""')}"`;
+                    const cleanCity = `"${c.city.replace(/"/g, '""')}"`;
+                    const cleanCountry = `"${c.country.replace(/"/g, '""')}"`;
+                    const cleanUrl = `"${(c.url || '').replace(/"/g, '""')}"`;
+                    csv += `${cleanName},${cleanCity},${cleanCountry},"${c.region}",${c.lat},${c.lng},${cleanUrl}\n`;
+                });
+
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'robotics_companies_worldwide.csv';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('EXPORT', `Exported ${allCompanies.length} companies to CSV`);
+            }
+        }
+
     </script>
 </body>
 </html>
